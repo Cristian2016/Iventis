@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IntentPhrases</key>
+	<array>
+		<dict>
+			<key>IntentName</key>
+			<string>StartLatestCounter</string>
+			<key>IntentExamples</key>
+			<array>
+				<string>Start a one hour thirty minutes counter</string>
+				<string>Start a thirty minutes counter</string>
+				<string>Set a timer for one counter</string>
+				<string>Set a half an hour counter</string>
+			</array>
+		</dict>
+		<dict>
+			<key>IntentName</key>
+			<string>StartTimer</string>
+			<key>IntentExamples</key>
+			<array>
+				<string></string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

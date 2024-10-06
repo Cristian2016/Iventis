@@ -1,0 +1,15 @@
+{
+  "originHash" : "fc599cfc02b3be893916800f9616e633626ca924e4cd884e098e7a0b65b02822",
+  "pins" : [
+    {
+      "identity" : "mypackage",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Cristian2016/MyPackage.git",
+      "state" : {
+        "branch" : "main",
+        "revision" : "da514df0623da03e5253009d61a8119a60b6e166"
+      }
+    }
+  ],
+  "version" : 3
+}

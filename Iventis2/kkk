@@ -1,0 +1,25 @@
+//
+//  TabViews.swift
+//  Iventis2
+//
+//  Created by Cristian Lapusan on 17.11.2024.
+//
+
+import SwiftUI
+
+extension CountersStack {
+    struct PresetTabs: View {
+        var selectedColor:Bubble.Color?
+        @AppStorage(.Key.tabs) private var selectedTab = TabName.recents.rawValue
+        
+        var body: some View {
+            TabView(selection: $selectedTab) {
+                MinutesGrid(color: selectedColor)
+                    .tag(TabName.presets.rawValue)
+                
+                //Recents.tag(Tab.recents.rawValue)
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+        }
+    }
+}
