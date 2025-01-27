@@ -3,7 +3,7 @@
 //  Iventis2
 //
 //  Created by Cristian Lapusan on 07.11.2024.
-//
+//⚠️1 blocks gestures to propagate to scroll view
 
 import SwiftUI
 
@@ -11,47 +11,40 @@ import SwiftUI
 struct AdaptableOverlay<Top:View, Bottom:View>:View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(ViewModel.self) private var viewModel
-    @AppStorage(.Key.bigHeaders) private var bigHeaders = true
+    
+    private var hasTextField:Bool
+    
+    private var height:CGFloat {
+        hasTextField ? 600 : .infinity
+    }
     
     private let kind:Kind
     
     var body: some View {
         let portrait = self.portrait
-        let width = portrait ? CGFloat(400) : 700
-        let height = portrait ? CGFloat(380) : 260
+        let width = portrait ? CGFloat(400) : .infinity
         
         ScrollView {
-            VStack {
-                Handle()
-                layout {
-                    top.frame(minWidth: 300)
-                    bottom
-                }
+            layout {
+                top.modifier(AdaptableOverlay3Modifier())
+                bottom.modifier(AdaptableOverlay3Modifier())
             }
             .containerRelativeFrame(.vertical) //3
-            .padding(10)
-            .background { Overlay() }
         }
+        .frame(maxHeight: height) //⚠️ add some height, otherwise keyboard will not go up
         .scrollClipDisabled()
-        .frame(maxWidth: width, maxHeight: height)
+        .frame(maxWidth: width)
         .scrollIndicators(.hidden)
-        .refreshable { dragAction() }
-        .padding(2)
+        .onTapGesture {
+            viewModel.secretary.userTappedBackground = true
+            dragAction()
+        }
+        .refreshable {
+            dragAction()
+        }
         .transition(.move(edge: transition))
-    }
-    
-    //MARK: -
-    init(transition: Edge = .leading,
-         _ kind:Kind = .palette,
-         @ViewBuilder top: () -> Top,
-         @ViewBuilder bottom: () -> Bottom,
-         dragAction: @escaping () -> ()) {
-        
-        self.transition = transition
-        self.top = top()
-        self.bottom = bottom()
-        self.dragAction = dragAction
-        self.kind = kind
+        .padding(2)
+        .ignoresSafeArea()
     }
     
     //MARK: -
@@ -68,6 +61,21 @@ struct AdaptableOverlay<Top:View, Bottom:View>:View {
     private var layout:AnyLayout {
         portrait ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())
     }
+    
+    //MARK: -
+    init(hasTextField:Bool = false, transition: Edge = .leading,
+         _ kind:Kind = .palette,
+         @ViewBuilder top: () -> Top,
+         @ViewBuilder bottom: () -> Bottom,
+         dragAction: @escaping () -> ()) {
+        
+        self.hasTextField = hasTextField
+        self.transition = transition
+        self.top = top()
+        self.bottom = bottom()
+        self.dragAction = dragAction
+        self.kind = kind
+    }
 }
 
 extension AdaptableOverlay {
@@ -79,43 +87,11 @@ extension AdaptableOverlay {
     }
 }
 
-struct HintLabel: View {
-    @AppStorage(.Key.showHint) private var showHint = true
-    let content:HintLabel.Content
-    
-    var body: some View {
-        if showHint {
-            VStack {
-                Button {
-                    withAnimation { Help.shared.show = true }
-                } label: {
-                    Label(content.title, systemImage: "chevron.compact.down")
-                        .labelStyle(TitleSymbol())
-                        .font(.system(size: 22))
-                        .frame(maxWidth: .infinity)
-                        .contentShape(.rect)
-                }
-                
-                Divider()
-            }
-        }
-    }
-    
-    init(content: HintLabel.Content = .dismiss) {
-        self.content = content
-    }
-}
-
-#Preview(body: {
-    HintLabel(content: .dismiss)
-})
-
-extension HintLabel {
-    struct Content {
-        let title:String
-        
-        static let dismiss = HintLabel.Content(title: "Pull down to dismiss")
-        static let save = HintLabel.Content(title: "Pull down to save")
-        static let saveCheckmark = HintLabel.Content(title: "Save")
+struct AdaptableOverlay3Modifier:ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .onTapGesture { /* ⚠️1 */ }
+            .padding(10)
+            .background(Overlay())
     }
 }

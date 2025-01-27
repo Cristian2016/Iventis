@@ -25,7 +25,7 @@ struct AnimatableView<Content:View>: View {
         content
             .scaleEffect(x: scale, y: scale)
             .animation(.default, value: isTapped)
-            .contentShape(.rect) //make whole area tappable
+            .interceptsGestures()
             .onTapGesture {
                 isTapped = true
                 onTap()

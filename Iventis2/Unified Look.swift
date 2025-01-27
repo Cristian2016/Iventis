@@ -12,7 +12,7 @@ import MyPackage
 //the entire app must have a unified look, ex: opacity for overlays should be the same, font should be consistent and so on
 extension Double {
     struct Opacity {
-        static let overlay = 0.2
+        static let overlay = 0.15
         static let opaque = 1.0
     }
 }
@@ -23,7 +23,7 @@ extension EdgeInsets {
 
 extension Font {
     static let emptyViewTitle = Font.system(size: 26, weight: .bold) //40
-    static let overlayTitle = Font.system(size: 43, weight: .bold) //40
+    static let overlayTitle = Font.system(size: 40, weight: .bold) //40
     static let minOverlayTitle = Font.system(size: 22, weight: .medium)
     static let help = Font.system(size: 18, weight: .medium)
     
@@ -33,7 +33,7 @@ extension Font {
     
     static let overlayCheckmark = Font.system(size: 30, weight: .medium)
     
-    static let min = Font.system(size: 25)
+    static let min = Font.system(size: 20)
     static let max = Font.system(size: 40)
 }
  
@@ -57,10 +57,17 @@ extension CGFloat {
 }
 
 struct Overlay: View {
+    private let color:Color
+    
     var body: some View {
         RoundedRectangle(cornerRadius: 20)
-            .fill(.overlayBackground)
+            .fill(color)
             .standardShadow()
+            .onTapGesture { }
+    }
+    
+    init(_ color:Color = .overlayBackground) {
+        self.color = color
     }
 }
 

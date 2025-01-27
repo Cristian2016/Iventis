@@ -3,7 +3,6 @@
 //  Iventis2
 //
 //  Created by Cristian Lapusan on 25.10.2024.
-//
 
 import SwiftUI
 import SwiftData
@@ -11,8 +10,10 @@ import MyPackage
 import AppIntents //1 SiriTipView visible if AppShortcutsProvider implemented
 
 struct BubbleList: View {
-    @Environment(ViewModel.self) private var viewModel
     @AppStorage(HideOrdinary.key) private var hide = HideOrdinary()
+    
+    @Environment(ViewModel.self) private var viewModel
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     
     @Query private var bubbles:[Bubble]
     
@@ -24,6 +25,7 @@ struct BubbleList: View {
         }
     }
     
+    //MARK: -
     var body: some View {
         List {
             if bubbles.isEmpty { EmptyList() }
@@ -33,34 +35,49 @@ struct BubbleList: View {
                     let isFavorite = bubble.favoriteDate != nil
                     let background = isFavorite ? Color.background : .clear
                     
-                    if !bubble.markedForDeletion {
-                        ZStack {
-                            NavigationLink(value: bubble) { }
-                            BubbleCell(bubble: bubble)
+                    ZStack {
+                        NavigationLink {
+                            
+                        } label: {
+                            
                         }
-                        .listRowBackground(background)
+
+                        BubbleCell(bubble: bubble)
                     }
+                    .listRowBackground(background)
                 }
-                .listRowInsets(.init(top: 14, leading: 6, bottom: 14, trailing: 6))
+                .listRowInsets(cellInsets)
             }
             
-            //ordinary bubbles collapsed
-            if hide.ordinary { ordinaryCircles }
+            if hide.ordinary { SmallBubbleList }
         }
-        .navigationDestination(for: Bubble.self) { DetailView(bubble: $0) }
+        .navigationDestination(for: Bubble.self) {
+            DetailView(bubble: $0)
+                .toolbar { ToolbarItem { SleepDisplayButton1() }}
+        }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(gradient)
+        .overlay(alignment: .leading) { LeftStrip() }
         .toolbar {
             ToolbarItem { favButton }
-            ToolbarItem { SleepDisplayButton() }
+            ToolbarItem { SleepDisplayButton1() }
             ToolbarItem { PlusButton() }
         }
     }
     
-    private var gradient: Gradient {
-        .init(colors: [.background, .list])
+    //MARK: -
+    private var showHint:Bool {
+        verticalSizeClass == .regular && viewModel.secretary.overlays.isEmpty && bubbles.count < 4
     }
+    
+    let cellInsets = EdgeInsets(top: 16, leading: 6, bottom: 16, trailing: 6)
+    
+    private var gradient: Gradient {
+        .init(colors: [.background, .listUltralight, .list])
+    }
+    
+    let array:[LocalizedStringKey] = ["Tap here!", "Shake device!"]
     
     //MARK: - Lego
     @ViewBuilder
@@ -78,7 +95,7 @@ struct BubbleList: View {
         }
     }
     
-    private var ordinaryCircles:some View {
+    private var SmallBubbleList:some View {
         Section {
             ScrollView(.horizontal) {
                 HStack {
@@ -86,9 +103,7 @@ struct BubbleList: View {
                         $0.favoriteDate == nil
                     }
                     ForEach(filtered) {
-                        if !$0.markedForDeletion {
-                            BubbleCircle(bubble: $0)
-                        }
+                        BubbleCircle(bubble: $0)
                     }
                 }
                 .scrollIndicators(.hidden)
@@ -99,19 +114,20 @@ struct BubbleList: View {
         }
     }
     
-    //MARK: -
     private func showPalette() {
-        viewModel.secretary.pallete(.show)
+        viewModel.secretary.palette(.show)
     }
     
     //MARK: -
-    init() {
-        let descriptors1 = [
+    init(_ rank:Int? = nil) {
+        let sort = [
             SortDescriptor(\Bubble.favoriteDate, order: .reverse),
             SortDescriptor(\Bubble.rank, order: .reverse)
         ]
         
-        _bubbles = Query(sort: descriptors1, animation: .default)
+        _bubbles = Query(
+            filter: nil, sort: sort, animation: .default
+        )
     }
 }
 
@@ -173,4 +189,10 @@ struct HideOrdinary:RawRepresentable {
         rawValue += 1
         UserDefaults().set(rawValue, forKey: Self.key)
     }
+}
+
+extension Image {
+    static let lockScreen = Image("lockScreen")
+    static let displayAlwaysON = Image(systemName: "sun.horizon.fill")
+    static let displayDefault = Image(systemName: "sun.horizon")
 }

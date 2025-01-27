@@ -5,6 +5,38 @@
 	<key>top-level-items</key>
 	<array>
 		<dict>
+			<key>query-specification</key>
+			<dict>
+				<key>query</key>
+				<string>text</string>
+				<key>scope</key>
+				<dict>
+					<key>named-scopes</key>
+					<array/>
+					<key>type</key>
+					<string>scope-chooser-compound-scope</string>
+					<key>workspace-location-predicates</key>
+					<array>
+						<dict>
+							<key>path-components</key>
+							<array>
+								<string>Iventis2.xcodeproj</string>
+							</array>
+							<key>rule</key>
+							<string>workspace-location</string>
+						</dict>
+					</array>
+				</dict>
+				<key>term</key>
+				<dict>
+					<key>text</key>
+					<string>error and issues</string>
+				</dict>
+			</dict>
+			<key>type</key>
+			<string>batch-find-query</string>
+		</dict>
+		<dict>
 			<key>destination</key>
 			<dict>
 				<key>location-parameters</key>
@@ -12,13 +44,13 @@
 					<key>EndingColumnNumber</key>
 					<string>0</string>
 					<key>EndingLineNumber</key>
-					<string>44</string>
+					<string>111</string>
 					<key>StartingColumnNumber</key>
 					<string>0</string>
 					<key>StartingLineNumber</key>
-					<string>43</string>
+					<string>110</string>
 					<key>Timestamp</key>
-					<string>758120488.204129</string>
+					<string>772361843.661688</string>
 				</dict>
 				<key>rebasable-url</key>
 				<dict>
@@ -27,7 +59,7 @@
 					<key>payload</key>
 					<dict>
 						<key>relative-path</key>
-						<string>BubbleList.swift</string>
+						<string>Iventis2/SwiftData/Bubble.swift</string>
 					</dict>
 				</dict>
 			</dict>
@@ -37,13 +69,13 @@
 				<string>    }
 </string>
 				<key>leading</key>
-				<string>        }
-        .refreshable { hide.toggle() }
+				<string>            self.startDelay = nil
+        }
 </string>
 				<key>trailing</key>
 				<string>    
-    private var gradient: Gradient {
-        .init(colors: [.background, .list])
+    func delete(_ kind:DayDeleteKind) {
+        switch kind {
 </string>
 			</dict>
 			<key>type</key>
@@ -57,13 +89,13 @@
 					<key>EndingColumnNumber</key>
 					<string>0</string>
 					<key>EndingLineNumber</key>
-					<string>21</string>
+					<string>894</string>
 					<key>StartingColumnNumber</key>
 					<string>0</string>
 					<key>StartingLineNumber</key>
-					<string>20</string>
+					<string>893</string>
 					<key>Timestamp</key>
-					<string>758028521.851125</string>
+					<string>772363831.8448941</string>
 				</dict>
 				<key>rebasable-url</key>
 				<dict>
@@ -72,69 +104,71 @@
 					<key>payload</key>
 					<dict>
 						<key>relative-path</key>
-						<string>BubbleList.swift</string>
+						<string>Iventis2/ViewModel Layer/ViewModel.swift</string>
 					</dict>
 				</dict>
 			</dict>
 			<key>text-context</key>
 			<dict>
 				<key>focused</key>
-				<string>        List {
+				<string>        } else {
 </string>
 				<key>leading</key>
-				<string>        
-    var body: some View {
-</string>
-				<key>trailing</key>
-				<string>//            SiriTipView(intent: StartLatestCounter())//1
-            
-            if favoriteBubbles.isEmpty &amp;&amp; ordinaryBubbles.isEmpty {
-</string>
-			</dict>
-			<key>type</key>
-			<string>bookmark</string>
-		</dict>
-		<dict>
-			<key>destination</key>
-			<dict>
-				<key>location-parameters</key>
-				<dict>
-					<key>EndingColumnNumber</key>
-					<string>0</string>
-					<key>EndingLineNumber</key>
-					<string>40</string>
-					<key>StartingColumnNumber</key>
-					<string>0</string>
-					<key>StartingLineNumber</key>
-					<string>39</string>
-					<key>Timestamp</key>
-					<string>756992613.436785</string>
-				</dict>
-				<key>rebasable-url</key>
-				<dict>
-					<key>base</key>
-					<string>workspace</string>
-					<key>payload</key>
-					<dict>
-						<key>relative-path</key>
-						<string>BubbleCell.swift</string>
-					</dict>
-				</dict>
-			</dict>
-			<key>text-context</key>
-			<dict>
-				<key>focused</key>
-				<string>            .onTapGesture { handleTap() }
-</string>
-				<key>leading</key>
-				<string>            .background { background }
-            .layoutPriority(1)
-</string>
-				<key>trailing</key>
-				<string>            .onLongPressGesture {
-                print("close session")
+				<string>                await actor.move(sessionID, to: targetBubbleID)
             }
 </string>
+				<key>trailing</key>
+				<string>            let source = session.day?.bubble
+            
+            let sessionMove = SessionMove(
+</string>
+			</dict>
+			<key>title</key>
+			<string>move session</string>
+			<key>type</key>
+			<string>bookmark</string>
+		</dict>
+		<dict>
+			<key>destination</key>
+			<dict>
+				<key>location-parameters</key>
+				<dict>
+					<key>EndingColumnNumber</key>
+					<string>0</string>
+					<key>EndingLineNumber</key>
+					<string>92</string>
+					<key>StartingColumnNumber</key>
+					<string>0</string>
+					<key>StartingLineNumber</key>
+					<string>91</string>
+					<key>Timestamp</key>
+					<string>771262895.022458</string>
+				</dict>
+				<key>rebasable-url</key>
+				<dict>
+					<key>base</key>
+					<string>workspace</string>
+					<key>payload</key>
+					<dict>
+						<key>relative-path</key>
+						<string>Iventis2/ViewModel Layer/BackgroundActor.swift</string>
+					</dict>
+				</dict>
+			</dict>
+			<key>text-context</key>
+			<dict>
+				<key>focused</key>
+				<string>    func checkSessionsToMove() {
+</string>
+				<key>leading</key>
+				<string>    }
+    
+</string>
+				<key>trailing</key>
+				<string>        let descriptor = FetchDescriptor&lt;SessionMove&gt;()
+        let allSessionMoves = try? modelContext.fetch(descriptor)
+        
+</string>
 			</dict>
 			<key>type</key>
 			<string>bookmark</string>
@@ -147,13 +181,13 @@
 					<key>EndingColumnNumber</key>
 					<string>0</string>
 					<key>EndingLineNumber</key>
-					<string>163</string>
+					<string>899</string>
 					<key>StartingColumnNumber</key>
 					<string>0</string>
 					<key>StartingLineNumber</key>
-					<string>162</string>
+					<string>898</string>
 					<key>Timestamp</key>
-					<string>759666858.649905</string>
+					<string>772363831.844988</string>
 				</dict>
 				<key>rebasable-url</key>
 				<dict>
@@ -162,23 +196,23 @@
 					<key>payload</key>
 					<dict>
 						<key>relative-path</key>
-						<string>Iventis2/ViewModel.swift</string>
+						<string>Iventis2/ViewModel Layer/ViewModel.swift</string>
 					</dict>
 				</dict>
 			</dict>
 			<key>text-context</key>
 			<dict>
 				<key>focused</key>
-				<string>    }
+				<string>            )
 </string>
 				<key>leading</key>
-				<string>                
-        NotificationCenter.default.post(name: .refreshSession, object: nil, userInfo: ["session" : sessionID])
+				<string>            let sessionMove = SessionMove(
+                .willMove, for: session, from: source, to: target
 </string>
 				<key>trailing</key>
-				<string>                
-    func removeAllData() {
-        Task {
+				<string>            session.moveStatus = .willMove
+            
+            session.modelContext?.insert(sessionMove)
 </string>
 			</dict>
 			<key>type</key>

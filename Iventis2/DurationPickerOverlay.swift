@@ -15,50 +15,58 @@ struct DurationPickerOverlay: View {
     private let reason:Manager.Reason
     private let bubbleColor:Bubble.Color
     
-    private let manager:Manager
+    private var bubble:Bubble? //edit or change to timer
     
-    @State private var inputMethod = "Wheel"
+    private let manager:Manager
         
     //MARK: -
     var body: some View {
-        AdaptableOverlay(.durationPicker) {
-            VStack {
-                AnimatableView {
-                    VStack {
-                        CapsuleTitle(.palette(bubbleColor))
-                        Display(manager: manager)
-                    }
-                } onTap: {
-                    createTimer()
-                    dismiss(delay: 0.3)
-                }
+        layout {
+            Dp //display
+            WheelsStack(manager)
+        }
+        .onDisappear {
+            //prevents action to trigger if user taps background
+            if viewModel.secretary.userTappedBackground {
+                viewModel.secretary.userTappedBackground.toggle()
+                return
             }
-        }
-        bottom: {
-            TabView(selection: $inputMethod) {
-                WheelsStack(manager).tag("Wheel")
-                Digits(manager: manager).tag("Digits")
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            
-        } dragAction: {
-            createTimer()
-            dismiss()
-            viewModel.secretary.toggleDurationOverlay(nil)
-        }
-        .onChange(of: manager.isDurationValid) {
-            viewModel.secretary.showSave = $1 ? true : false
-        }
-        .onChange(of: inputMethod) {
-            setManagerDigits($1)
+            action()
         }
     }
     
-    private func setManagerDigits(_ inputMethod:String) {
-        if inputMethod == "Wheel" {
-            manager.digits = [0,0,0,0,0,0]
-        } else {
-            manager.digits = []
+    //MARK: -
+    @ViewBuilder
+    private var Dp:some View {
+        VStack {
+            StartDelayOverlay.CapsuleTitle(bubble: bubble)
+    
+            Display(manager: manager)
+                .onTapGesture {
+                    guard manager.isDurationValid else { return }
+                    dismiss()
+                }
+                .onLongPressGesture {
+                    UserFeedback.singleHaptic(.medium)
+                    manager.resetWheel()
+                }
+        }
+    }
+    
+    private var isPortrait:Bool {
+        verticalSizeClass == .regular
+    }
+    
+    private var layout:AnyLayout {
+        isPortrait ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())
+    }
+        
+    private func action() {
+        guard manager.isDurationValid else { return }
+                        
+        switch reason {
+            case .createTimer(_): createTimer()
+            case .changeToTimer(_): changeToTimer()
         }
     }
     
@@ -68,18 +76,26 @@ struct DurationPickerOverlay: View {
         
         Task {
             let limit = await Double(manager.computeLimit)
-            let _ = await viewModel.create(.timer(limit), color: bubbleColor)
+            let _ = await viewModel.createBubble(.timer(limit), color: bubbleColor)
             viewModel.saveRecentDuration(limit)
         }
     }
     
-    private func dismiss(delay: Double = 0) {
-        guard manager.isDurationValid else { return }
+    private func changeToTimer() {
+        guard let bubble, manager.isDurationValid else { return }
         
-        delayExecution(.seconds(delay)) {
-            viewModel.secretary.toggleDurationOverlay(nil)
-            viewModel.secretary.pallete(.hide)
+        Task {
+            let limit = await Double(manager.computeLimit)
+            viewModel.change(bubble, to: .timer(limit))
+            viewModel.saveRecentDuration(limit)
         }
+    }
+    
+    private func dismiss() {
+        //both Palette and ControlOverlay have DurationPicker
+        viewModel.secretary.setDPManager(to: nil)
+        viewModel.secretary.palette(.dismiss)
+        viewModel.secretary.controlOverlay(.dismiss)
     }
     
     //MARK: - Init
@@ -92,10 +108,10 @@ struct DurationPickerOverlay: View {
         switch reason {
             case .changeToTimer(let bubble):
                 self.bubbleColor = bubble.color
+                self.bubble = bubble
+                
             case .createTimer(let bubbleColor):
                 self.bubbleColor = bubbleColor
-            case .editExistingTimer(let bubble):
-                self.bubbleColor = bubble.color
         }
     }
 }
@@ -118,26 +134,18 @@ extension DurationPickerOverlay {
                 if manager.digits.isEmpty || manager.digits.reduce(0, {
                     $1 + $0
                 }) == 0 {
-                    welcomeText
+                    Text("Duration")
                 } else {
                     durationLabel
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 60)
-            .contentShape(.rect)
+            .interceptsGestures()
             .font(.overlayTitle)
             .minimumScaleFactor(0.1)
         }
         
         // MARK: - Lego
-        private var welcomeText:some View {
-            VanishingHintView(show: $show) {
-                Text("Set")
-            } _: {
-                Text("Duration")
-            }
-        }
-        
         private var durationLabel:some View {
             HStack {
                 Text(manager.display)
@@ -204,12 +212,6 @@ extension DurationPickerOverlay {
                 .disabled(isDisabled)
                 .background(fillColor)
             }
-            .simultaneousGesture(
-                LongPressGesture()
-                    .onEnded { _ in
-                        if digit == "✕" { clearDisplay() }
-                    }
-            )
         }
         
         private var fillColor:Color {
@@ -242,13 +244,6 @@ extension DurationPickerOverlay {
                 default : manager.appendDigit(Int(digit)!)
             }
         }
-        
-        private func clearDisplay() {
-            if digit == "✕" {
-                UserFeedback.singleHaptic(.soft)
-                manager.reset()
-            }
-        }
     }
 }
 
@@ -271,7 +266,7 @@ extension DurationPickerOverlay {
         
         var body: some View {
             if manager.digits.count == 6 || manager.digits == [4, 8] {
-                Text("Pull down to save, or tap displayed duration. Swipe horizontally to clear, or touch and hold \(Image(systemName: "delete.left")) delete button.")
+                Text("Pull down to save, or tap displayed duration. Swipe horizontally to clear, or long tap \(Image(systemName: "delete.left")) delete button.")
                     .font(.overlaySubTitle)
                     .foregroundStyle(.secondary)
                     .padding()
@@ -294,6 +289,8 @@ extension DurationPickerOverlay {
         }
         let matrix = [36_000, 3600, 600, 60, 10, 1]
         
+        var isWheelReset = false
+        
         var hours = 0
         
         // MARK: - Observed properties (7)
@@ -303,6 +300,11 @@ extension DurationPickerOverlay {
         
         var isDisplayEmpty:Bool { digits.isEmpty }
         var isDurationValid = false
+        
+        func resetWheel() {
+            digits = [0,0,0,0,0,0]
+            isWheelReset = true
+        }
         
         var notAllowedCharacters = Characters(charactersIn: "56789✕")
         
@@ -400,16 +402,7 @@ extension DurationPickerOverlay {
             operation = .remove
             digits.removeLast()
         }
-        
-        func reset() {
-            digits = []
-            display = ""
-            operation = .add
-            
-            isDurationValid = false
-            notAllowedCharacters = Characters(charactersIn: "56789✕")
-        }
-        
+                
         var operation = Operation.add
         
         ///if duration is valid, a timer will be created and then DPV dismissed. If duration not valid, silently dismiss DPV
@@ -424,9 +417,6 @@ extension DurationPickerOverlay {
                 
                 //make sure digits are valid
                 guard validDuration else { return }
-                
-                //digits are valid
-                UserFeedback.singleHaptic(.light)
                 
                 //compute duration [initialClock] as total seconds
                 let initialClock = zip(digitsCopy, self.matrix).reduce(0) { $0 + $1.0 * $1.1 }
@@ -510,7 +500,6 @@ extension DurationPickerOverlay {
         var reason:Reason
         
         init?(_ reason:Reason?) {
-            print("Manager init")
             guard let reason else { return nil }
             
             self.reason = reason
@@ -521,7 +510,6 @@ extension DurationPickerOverlay {
             var id:String { UUID().uuidString }
             
             case createTimer(Bubble.Color) //create timer in PaletteView
-            case editExistingTimer(Bubble) //edit an existing timer
             case changeToTimer(Bubble) //change stopwatch to timer
             
             var description:String {
@@ -530,8 +518,6 @@ extension DurationPickerOverlay {
                         return "reason change to timer"
                     case .createTimer(_):
                         return "reason create timer"
-                    case .editExistingTimer(_):
-                        return "reason edit existing timer"
                 }
             }
         }

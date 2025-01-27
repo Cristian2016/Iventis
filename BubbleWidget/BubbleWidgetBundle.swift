@@ -11,7 +11,6 @@ import SwiftUI
 @main
 struct BubbleWidgetBundle: WidgetBundle {
     var body: some Widget {
-        BubbleWidget()
         Banner()
     }
 }

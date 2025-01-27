@@ -30,7 +30,7 @@ struct PresetsList: View {
         
         let adjustedMinutes = isRegular ? minutes : minutes1
         
-        let rowCount = isRegular ? 2 :  3
+        let rowCount = isRegular ? 2 : 2
         let outerRange = 0..<rowCount
         let x = adjustedMinutes.count/rowCount
         let innerRange = 0..<x
@@ -53,16 +53,7 @@ struct PresetsList: View {
     @ViewBuilder
     private func timer(value:TimeInterval) -> some View {
         if value != -1 {
-            Text("\((value * 60).hms)")
-                .font(.system(size: 80, design: .rounded))
-                .minimumScaleFactor(0.1)
-                .foregroundStyle(.primary)
-                .padding()
-                .background {
-                    RoundedRectangle(cornerRadius: 14)
-                        .fill(.buttonBackground)
-                }
-                .contentShape(.rect)
+            TimerButton(duration: (value * 60).hms)
                 .onTapGesture {
                     createTimer(value: value)
                 }
@@ -70,12 +61,10 @@ struct PresetsList: View {
     }
     
     private func createTimer(value:TimeInterval) {
-        UserFeedback.singleHaptic(.light)
-        
-        viewModel.secretary.pallete(.hide)
+        viewModel.secretary.palette(.dismiss)
         
         Task {
-            await viewModel.create(.timer(value * 60), color: bubbleColor)
+            await viewModel.createBubble(.timer(value * 60), color: bubbleColor)
         }
     }
     
@@ -85,7 +74,7 @@ struct PresetsList: View {
 }
 
 #Preview {
-    PresetsList(bubbleColor: .aqua)
+    PresetsList(bubbleColor: .mint)
         .environment(ViewModel.shared)
 }
 
@@ -106,7 +95,7 @@ struct RecentsList:View {
     
     //MARK: -
     private let rowLength = 3
-    private var rowCount:Int { verticalSizeClass == .regular ? 2 :  3 }
+    private var rowCount:Int { verticalSizeClass == .regular ? 2 :  2 }
     private var gridSize:Int { rowLength * rowCount }
     
     //MARK: -
@@ -134,6 +123,7 @@ struct RecentsList:View {
                                         createTimer(value: duration.value)
                                     }
                                     .onLongPressGesture {
+                                        UserFeedback.singleHaptic(.medium)
                                         viewModel.delete(duration)
                                     }
                             }
@@ -141,47 +131,34 @@ struct RecentsList:View {
                     }
                 }
             }
+            .overlay(alignment: .bottom) {
+                if recentDurations.count < 3 {
+                    Text("Long tap duration to clear.")
+                        .foregroundStyle(.secondary)
+                }
+            }
         }
     }
     
     @ViewBuilder
     private func timer(value:TimeInterval) -> some View {
-//        if value != -1 {
-            Text("\((value).hms)")
-                .font(.system(size: 80, design: .rounded))
-                .minimumScaleFactor(0.1)
-                .foregroundStyle(.primary)
-                .padding()
-                .background { background }
-                .opacity(value == -1 ? 0.0 : 1.0)
-//        }
+        TimerButton(duration: (value).hms)
+            .opacity(value == -1 ? 0.0 : 1.0)
     }
     
-    private var background:some View {
-        RoundedRectangle(cornerRadius: 14)
-            .fill(.buttonBackground)
-    }
-         
     private func createTimer(value:TimeInterval) {
-        UserFeedback.singleHaptic(.light)
-        
-        viewModel.secretary.pallete(.hide)
+        viewModel.secretary.palette(.dismiss)
         
         Task {
-            await viewModel.create(.timer(value), color: bubbleColor)
+            await viewModel.createBubble(.timer(value), color: bubbleColor)
         }
     }
     
     private var emptyView:some View {
         ContentUnavailableView {
-            VStack {
-                Text("No Recent")
-                    .font(.system(size: 26, weight: .bold))
-                Text("Recently created timers are shown here.")
-                    .font(.system(size: 20))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2...3)
-            }
+            Text("Recent durations are shown here. Tap 'Timer' to add new duration.")
+                .foregroundStyle(.secondary)
+                .myFont(.title3, lineLimit: 3)
         }
     }
 }

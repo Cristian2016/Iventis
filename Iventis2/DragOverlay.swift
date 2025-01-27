@@ -22,13 +22,8 @@ struct DragOverlay<Top:View, Bottom:View>: View {
             top
             bottom
         }
-        .padding(10)
-        .background {
-            Overlay()
-        }
         .offset(y: yOffset) //⚠️
         .gesture(dragGesture) //⚠️ why? tap and drag now work?
-        .padding(2)
         .transition(.move(edge: .leading))
     }
     
@@ -38,8 +33,6 @@ struct DragOverlay<Top:View, Bottom:View>: View {
                 guard allowDrag else { return }
                 
                 let translation = currentState.translation
-                // print("translation \(translation)")
-                
                 if translation.width > 50 {
                     
                 } else {
@@ -54,19 +47,9 @@ struct DragOverlay<Top:View, Bottom:View>: View {
             }
             .onEnded { value in
                 if abs(value.translation.width) > 50 {
-                    print("delete value")
                     UserFeedback.singleHaptic(.medium)
                 }
             }
-    }
-     
-    init(@ViewBuilder _ top: () -> Top,
-         @ViewBuilder bottom: () -> Bottom,
-         action: @escaping () -> Void) {
-        
-        self.top = top()
-        self.bottom = bottom()
-        self.action = action
     }
     
     //MARK: -
@@ -81,6 +64,16 @@ struct DragOverlay<Top:View, Bottom:View>: View {
     private var portrait:Bool {
         verticalSizeClass == .regular
     }
+    
+    //MARK: -
+    init(@ViewBuilder _ top: () -> Top,
+         @ViewBuilder bottom: () -> Bottom,
+         action: @escaping () -> Void) {
+        
+        self.top = top()
+        self.bottom = bottom()
+        self.action = action
+    }
 }
 
 #Preview {
@@ -93,7 +86,7 @@ struct DragOverlay<Top:View, Bottom:View>: View {
     }
 }
 
-struct VStyle1:LabelStyle {
+struct TitleIcon_VStack:LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         VStack {
             configuration.title

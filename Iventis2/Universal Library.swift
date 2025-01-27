@@ -16,26 +16,6 @@ extension TimeInterval {
         let rounded = self.rounded()
         return formatter.string(from: rounded) ?? ""
     }
-    
-    ///hour minutes and fractional seconds. ex: 1h 3m 4,67s
-    var hmfs: String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .abbreviated
-        let rounded = self.rounded()
-        
-        //extract seconds from rounded
-        let fractionalSeconds = self.truncatingRemainder(dividingBy: 60)
-        let sec = String(format: "%.2f", fractionalSeconds) + "s"
-        
-        var hrMin = "" //only h:m
-        
-        if self >= 60 { //compute h:m only if more than 60sec
-            hrMin = (formatter.string(from: rounded) ?? "") + " "
-        }
-        
-        return hrMin + sec
-    }
 }
 
 //MARK: - Not Ready
@@ -48,14 +28,17 @@ extension String {
 extension String {
     ///AppStorage keys
     struct Key {
+        static let showLapStartEndTimes = "showLapStartEndTimes"
+        
         static let selectedPalette = "selectedPalette"
         
-        static let showPlusButton = "showPlusButton"
-        static let showHint = "showHint"
         static let showSave = "showSave"
-        static let bigHeaders = "bigHeaders"
+        static let showBottomHint = "showBottomHint"
         static let tabs = "tabs"
         static let showPresets = "showPresets"
+        
+        static let tabsControl = "tabsControl"
+        static let controlSelection = "controlSelection"
     }
 }
-  
+

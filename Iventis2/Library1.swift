@@ -7,10 +7,94 @@
 // https://nilcoalescing.com/blog/DurationAndTimeFormatStyle/
 // https://m-mois.medium.com/formatting-time-intervals-and-durations-in-swift-6aace4347373
 
+//https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/DataFormatting/Articles/dfDateFormatting10_4.html
+
 import SwiftUI
 import MyPackage
 import Foundation
 import CloudKit
+import SwiftData
+
+extension String {
+    static let closeSession = "end"
+    static let closedSession = "Ended"
+    static let openSession = "Active"
+}
+
+extension String {
+    func commonItems(with string2:String) -> Set<String> {
+        let splits1 = Set(self.split(separator: " ").map({ $0.lowercased() }))
+        let splits2 = Set(string2.split(separator: " ").map({ $0.lowercased() }))
+        
+        let commonItems = splits1.intersection(splits2)
+        
+        return commonItems
+    }
+    
+    static let appGroupName = "group.com.Iventis2"
+    
+    static let appGroup = "group.com.9Y4P937TQP.Iventis"
+    static let cloudKitContainerIdentifier = "iCloud.com.Iventis1"
+    
+    ///AppStorage keys
+    struct Storage {
+        static let firstEverBubbleCreated = "firstEverBubbleCreated13"
+        
+        static let showActiveSessionLabel = "showActiveSessionLabel"
+        
+        static let showLapTimes = "showLapTimes1"
+        static let shortStartDate = "shortSessionStartDate1"
+        static let showDebugger = "showDebugger1"
+        
+        static let showPlusButton = "showPlusButton"
+        
+        static let showSessionStartDate = "showSessionDate1"
+        static let showSessionEndDate = "showSessionEndDate"
+        
+        static let useDarkPanels = "useDarkPanels"
+    }
+}
+
+extension Int {
+    var string:String {
+        String(self)
+    }
+}
+
+struct StrokeBorder:ViewModifier {
+    private let kind:ShapeKind
+    private let style:HierarchicalShapeStyle
+    
+    func body(content: Content) -> some View {
+        content
+            .font(.title2)
+            .padding(.init(top: 2, leading: 2, bottom: 2, trailing: 6))
+            .background {
+                switch kind {
+                    case .capsule:
+                        Capsule()
+                            .strokeBorder(style)
+                    case .rect:
+                        RoundedRectangle(cornerRadius: 8)
+                            .strokeBorder(style)
+                    default:
+                        Circle()
+                            .strokeBorder(style)
+                }
+            }
+    }
+    
+    init(_ kind:ShapeKind = .capsule, style:HierarchicalShapeStyle = .tertiary) {
+        self.kind = kind
+        self.style = style
+    }
+    
+    enum ShapeKind {
+        case circle
+        case capsule
+        case rect
+    }
+}
 
 typealias Device = UIDevice
 
@@ -72,10 +156,14 @@ public extension TimeInterval {
         let hrRemaining = decimalValue%3600
         
         //how many full minutes
-        let min = hrRemaining/60
+        var min = hrRemaining/60
         
         //remaining
-        let sec = hrRemaining%60 + addedToSec
+        var sec = hrRemaining%60 + addedToSec
+        if sec == 60 {
+            sec = 0
+            min += 1
+        }
         
         return Components(hr: hr, min: min, sec: sec, hundredths: fractionalValue)
     }
@@ -92,9 +180,9 @@ public extension TimeInterval {
         
         let hundredths = String(format: "%.2d", components.hundredths)
         return ComponentsAsString(hr: String(components.hr),
-                                       min: String(components.min),
-                                       sec: String(components.sec),
-                                       hundredths: hundredths)
+                                  min: String(components.min),
+                                  sec: String(components.sec),
+                                  hundredths: hundredths)
     }
     
     var widget:String {
@@ -116,7 +204,7 @@ public extension TimeInterval {
         return hr + min + sec
     }
     
-    var timeComponentsAbreviatedString:String {
+    var hmsh:String {
         let components = self.componentsAsString
         
         let hr = (components.hr != "0") ? components.hr + "h" : ""
@@ -127,6 +215,7 @@ public extension TimeInterval {
         
         var result = hr + " " + min + " " + secResult
         result.trimWhiteSpaceAtTheBeginning()
+        result.trimWhiteSpaceAtTheEnd()
         return result
     }
     
@@ -138,7 +227,8 @@ public extension TimeInterval {
         let min = (components.min != "0") ? components.min + "m" : ""
         let sec = components.sec != "0" ? components.sec + "s" : ""
         var result = hr + " " + min + " " + sec
-        result.trimWhiteSpaceAtTheBeginning()
+//        result.trimWhiteSpaceAtTheBeginning()
+        result.removeWhiteSpaceAtBothEnds()
         return result
     }
     
@@ -164,6 +254,16 @@ public extension TimeInterval {
 }
 
 extension Date {
+    func isSameDay(as date:Date?) -> Bool {
+        guard let date else { return false }
+        
+        let calendar = Calendar(identifier: .gregorian)
+        let comp1 = calendar.dateComponents([.dayOfYear, .year], from: self)
+        let comp2 = calendar.dateComponents([.dayOfYear, .year], from: date)
+        
+        return (comp1.dayOfYear == comp2.dayOfYear) && (comp1.year == comp2.year)
+    }
+    
     ///ex:  Tue, 15 Feb. 22
     var day: String {
         let dateFormatter = DateFormatter()
@@ -175,7 +275,27 @@ extension Date {
         return dateFormatter.string(from: self)
     }
     
-    var time: String {
+    var sDay: String {
+        let dateFormatter = DateFormatter()
+        
+        dateFormatter.locale = Locale(identifier: "us_US")
+        dateFormatter.calendar = Calendar(identifier: .gregorian)
+        dateFormatter.dateFormat = "d MMM. yy"
+        
+        return dateFormatter.string(from: self)
+    }
+    
+    var monthYear: String {
+        let dateFormatter = DateFormatter()
+        
+        dateFormatter.locale = Locale(identifier: "us_US")
+        dateFormatter.calendar = Calendar(identifier: .gregorian)
+        dateFormatter.dateFormat = "MMM. yy"
+        
+        return dateFormatter.string(from: self)
+    }
+    
+    var hms: String {
         let dateFormatter = DateFormatter()
         
         dateFormatter.locale = Locale.current
@@ -188,14 +308,52 @@ extension Date {
         return dateFormatter.string(from: self)
     }
     
-    var shortDay: String {
+    var hm: String {
+        let dateFormatter = DateFormatter()
+        
+        dateFormatter.locale = Locale.current
+        dateFormatter.calendar = Calendar.current
+        dateFormatter.dateFormat = "HH:mm"
+        
+        //"hh:mm" 03:44 even if 13:44
+        
+        dateFormatter.amSymbol = "am"
+        dateFormatter.pmSymbol = "pm"
+        
+        return dateFormatter.string(from: self)
+    }
+    
+    var timeDecimal: String {
+        let dateFormatter = DateFormatter()
+        
+        dateFormatter.locale = Locale.current
+        dateFormatter.calendar = Calendar.current
+        dateFormatter.dateFormat = "h:mm:ss.SSSS"
+        
+        dateFormatter.amSymbol = "am"
+        dateFormatter.pmSymbol = "pm"
+        
+        return dateFormatter.string(from: self)
+    }
+    
+    //shortDay
+    static let shortDayFormatter:DateFormatter = {
         let dateFormatter = DateFormatter()
         
         dateFormatter.locale = Locale(identifier: "us_US")
         dateFormatter.calendar = Calendar(identifier: .gregorian)
         dateFormatter.dateFormat = "E d"
         
-        return dateFormatter.string(from: self)
+        return dateFormatter
+    }()
+    
+    var shortDay: String {
+        return Self.shortDayFormatter.string(from: self)
+    }
+    
+    var shortDayVertical:String {
+        let splits = shortDay.split(separator: " ")
+        return "\(splits.first ?? "x")\n\(splits.last ?? "x")"
     }
 }
 
@@ -227,13 +385,10 @@ extension UserDefaults {
     }
 }
 
-//used for CloudKit, just to avoid any mistakes
-extension String {
-    static let appGroupName = "group.com.Iventis2"
-}
-
 extension URL {
-    static let watchTutorial = URL(string: "https://youtube.com/shorts/6w0wyOZqB4Q?feature=share")
+    static let watchTutorial = URL(string: "https://mtohr7.webwave.dev")
+    
+    static let calendar = URL(string: "ical://")
 }
 
 
@@ -273,18 +428,13 @@ extension CharacterSet {
     static let allDigits = CharacterSet(charactersIn: "0123456789*")
 }
 
-extension String {
-    static let appGroup = "group.com.9Y4P937TQP.Iventis"
-    static let cloudKitContainerIdentifier = "iCloud.com.Iventis1"
-}
-
 extension Color {
     static func bubbleColor(for colorEnum:Bubble.Color) -> Color {
         Color(colorEnum.rawValue + "1")
     }
     
     static func bubbleColor(for colorName:String) -> Bubble.Color {
-        .init(rawValue: colorName) ?? .aqua
+        .init(rawValue: colorName) ?? .mint
     }
 }
 
@@ -295,14 +445,37 @@ struct StandarShadow : ViewModifier {
     }
 }
 
+struct StandarShadow1 : ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .shadow(color: .black.opacity(0.15), radius: 2, x: 2, y:2)
+    }
+}
+
+extension URL {
+    static let myEmail = URL(string: "mailto:flexCount@icloud.com")
+}
+
 extension View {
     func standardShadow() -> some View {
         self.modifier(StandarShadow())
     }
+    
+    func disableAnimation() -> some View {
+        self.transaction { $0.animation = nil }
+    }
+}
+
+extension Notification {
+    nonisolated(unsafe) static let bannerRankChanged = Notification(name: .bannerRankChanged)
+}
+
+extension NSNotification.Name {
+    static let createPlaceholderEvent = Self(rawValue: "createPlaceholderEvent")
 }
 
 extension Notification.Name {
-    static let refreshSession = NSNotification.Name("refreshSession")
+    static let refresLap = Notification.Name("refresLap")
     
     static let signalTimer = NSNotification.Name("signalTimer")
     static let killTimer = Notification.Name("killTimer")
@@ -315,6 +488,9 @@ extension Notification.Name {
     static let setActivity = Notification.Name("setActivity")
     
     static let bannerRankChanged = Notification.Name("bannerRankChanged")
+    
+    static let closeSession = Notification.Name("closeSession")
+    static let toggleBubbleLiveActivity = Notification.Name("toggleBubble")
 }
 
 struct Storagekey {
@@ -340,19 +516,25 @@ struct Storagekey {
 }
 
 public extension Image {
+    static let active = Image("active")
+    static let arrowDown = Image(systemName: "arrow.down")
+    
+    static let syncOFF = Image("syncOFF")
+    static let syncON = Image("syncON")
+    
     static let tap = Image(systemName:"hand.tap")
     static let longPress = Image(systemName:"target")
     static let leftSwipe = Image(systemName:"arrow.left")
     static let rightSwipe = Image(systemName:"arrow.right")
     static let scrollToTop = Image(systemName: "arrow.up.and.down.text.horizontal")
-    static let info = Image(systemName: "info.circle.fill")
-    static let alert = Image(systemName: "exclamationmark.triangle.fill")
-    static let roundCheckmark = Image(systemName: "checkmark.circle.fill")
+    static let info = Image(systemName: "info.circle")
+    static let alert = Image(systemName: "exclamationmark.triangle")
+    static let checkmark = Image(systemName: "checkmark")
     static let timer = Image(systemName: "timer")
     static let stopwatch = Image(systemName: "stopwatch")
     static let more = Image(systemName: "ellipsis.circle.fill")
-    static let reset = Image(systemName: "arrow.counterclockwise")
-    static let xmark = Image(systemName: "xmark.square.fill")
+    static let reset = Image(systemName: "arrow.uturn.backward")
+    static let xmark = Image(systemName: "xmark")
     static let lightbulb = Image(systemName: "lightbulb.fill")
     
     static let change = Image(systemName: "arrow.left.arrow.right.square")
@@ -360,16 +542,13 @@ public extension Image {
     static let device = Image(systemName: "iphone.radiowaves.left.and.right")
     static let clock = Image(systemName: "clock")
     
-    static let one = Image(systemName: "1.circle.fill")
-    static let two = Image(systemName: "2.circle.fill")
-    static let three = Image(systemName: "3.circle.fill")
+    static let one = Image(systemName: "1.circle")
+    static let two = Image(systemName: "2.circle")
+    static let three = Image(systemName: "3.circle")
     
-    static let closed = Image(systemName: "lock.fill")
-    static let opened = Image(systemName: "lock.open.fill")
+    static let closedLock = Image(systemName: "lock")
+    static let openLock = Image(systemName: "lock.open")
     
-    static let swipe = Image(systemName: "arrow.left")
-    static let swipeBidirectional = Image(systemName: "arrow.left")
-    static let dragDown = Image(systemName: "arrow.down.circle")
     static let help = Image(systemName: "questionmark.circle")
     
     static let plus = Image(systemName: "plus")
@@ -378,12 +557,15 @@ public extension Image {
     static let dpv = Image("DurationPicker")
     static let moreOptionsView = Image("MoreOptions")
     
-    static let star = Image(systemName: "pin")
+    static let star = Image(systemName: "star.fill")
     static let run = Image(systemName: "figure.run")
     
     static let canSleep = Image("allowedToSleep")
     static let noSleep = Image("noSleep1")
     
     static let chevron = Image(systemName: "chevron.compact.down")
+    
+    static let forwardChevron = Image(systemName: "chevron.forward")
+    static let downChevron = Image(systemName: "chevron.down")
 }
 

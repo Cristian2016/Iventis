@@ -41,7 +41,58 @@ struct VanishingHintView<Content:View>: View {
     }
 }
 
-#Preview {
-    VanishingHintView(show: .constant(true))
-    {Text("Timer")} _: {Text("Duration")}
+struct Texts:View {
+    @State private var replace = false
+    
+    var body: some View {
+        let text = replace ? text2 : text1
+        
+        Text(text)
+            .contentTransition(.symbolEffect(.replace))
+            .onAppear {
+                withAnimation(.bouncy.delay(3.0)) { replace.toggle() }
+            }
+    }
+    
+    private let text1:LocalizedStringKey
+    private let text2:LocalizedStringKey
+    
+    init(_ text1: LocalizedStringKey, _ text2: LocalizedStringKey) {
+        self.text1 = text1
+        self.text2 = text2
+    }
+}
+
+struct RotatingLabels<Source:View, Destination:View>: View {
+    @State var isDestinationVisble = false
+    
+    var body: some View {
+        HStack {
+            if !isDestinationVisble {
+                sourceContent
+            } else {
+                destinationContent
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .onAppear {
+            hideVanishingView()
+        }
+    }
+    
+    private var sourceContent:Source
+    private var destinationContent:Destination
+    
+    init(@ViewBuilder _ vanish: () -> Source,
+         @ViewBuilder _ content: () -> Destination) {
+        
+        self.sourceContent = vanish()
+        self.destinationContent = content()
+    }
+    
+    private func hideVanishingView() {
+        withAnimation(.spring(duration: 1.5).delay(1.5)) {
+            isDestinationVisble = true
+        }
+    }
 }

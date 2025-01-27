@@ -12,18 +12,19 @@ struct CapsuleTitle: View {
     private let title:String
     private let kind:String
     
-    private let fontSize = CGFloat(34)
-    private let padding = CGFloat(4)
+    private let padding = CGFloat(6)
     
     var body: some View {
         let color = Color(bubbleColor.name)
-        let fontColor = bubbleColor == .siri ? Color.primary : .white
         
         text
-            .font(.system(size: fontSize, weight: .medium))
-            .foregroundStyle(fontColor)
-            .padding(padding)
+            .font(.system(size: 34))
+            .minimumScaleFactor(0.1)
+            .fontWeight(.medium)
+            .foregroundStyle(bubbleColor.fontColor)
             .padding(.trailing, padding)
+            .padding(.vertical, 2)
+            .padding(.horizontal, 4)
             .background(background(color))
     }
     
@@ -40,9 +41,11 @@ struct CapsuleTitle: View {
     init?(_ source: Source) {
         switch source {
             case .bubble(let bubble):
+                guard let bubble else { return nil }
+                
                 self.bubbleColor = bubble.color
                 self.kind = !bubble.isTimer ? "stopwatch" : "timer"
-                self.title = bubble.color.displayName
+                self.title = bubble.note ?? bubble.color.displayName
                 
             case .palette(let bubbleColor):
                 guard let bubbleColor else { return nil }
@@ -66,7 +69,7 @@ struct CapsuleTitle: View {
             Text("\(bubbleColor.displayName)")
         } else {
             let image = Image(systemName: kind)
-            Text("\(image) \(bubbleColor.displayName)")
+            Text("\(image) \(title)")
         }
     }
 }
@@ -74,9 +77,9 @@ struct CapsuleTitle: View {
 
 extension CapsuleTitle {
     enum Source {
-        case bubble(Bubble)
+        case bubble(Bubble?)
         case palette(Bubble.Color?)
-        case create(Bubble.Color?)
+        case create(Bubble.Color?)  
     }
 }
 

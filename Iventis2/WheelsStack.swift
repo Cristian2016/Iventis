@@ -10,7 +10,7 @@ import MyPackage
 
 struct WheelsStack: View {
     @Environment(ViewModel.self) private var viewModel
-        
+    
     @State private var hours = 0
     @State private var minutes = 0
     @State private var seconds = 0
@@ -27,6 +27,8 @@ struct WheelsStack: View {
             }
             .onChange(of: minutes) {
                 let string = String(format: "%.2d", $1)
+                guard manager.digits.endIndex > 3 else { return }
+                
                 manager.digits[2...3] = ArraySlice(string.map { Int(String($0))! })
             }
             .onChange(of: seconds) {
@@ -36,6 +38,21 @@ struct WheelsStack: View {
             .onAppear {
                 manager.digits = [0,0,0,0,0,0]
             }
+            .onChange(of: manager.isWheelReset) { _, newValue in
+                resetWheel(newValue)
+            }
+    }
+    
+    private func resetWheel(_ yes:Bool) {
+        if yes {
+            withAnimation {
+                hours = 0
+                minutes = 0
+                seconds = 0
+            }
+            
+            manager.isWheelReset = false
+        }
     }
     
     private var wheels:some View {
@@ -77,24 +94,13 @@ struct WheelsStack: View {
         
         Task {
             let limit = await Double(manager.computeLimit)
-            let _ = await viewModel.create(.timer(limit), color: bubbleColor)
+            let _ = await viewModel.createBubble(.timer(limit), color: bubbleColor)
             viewModel.saveRecentDuration(limit)
         }
     }
     
-    private func dismiss(delay: Double = 0) {
-        guard manager.isDurationValid else { return }
-        
-        delayExecution(.seconds(delay)) {
-            viewModel.secretary.toggleDurationOverlay(nil)
-            viewModel.secretary.pallete(.hide)
-        }
-    }
-    
     //MARK: - init
-    init?(_ manager:DurationPickerOverlay.Manager!) {
-        guard manager != nil else { return nil }
-                
+    init?(_ manager:DurationPickerOverlay.Manager) {
         self.reason = manager.reason
         self.manager = manager
         
@@ -103,8 +109,6 @@ struct WheelsStack: View {
                 self.bubbleColor = bubble.color
             case .createTimer(let bubbleColor):
                 self.bubbleColor = bubbleColor
-            case .editExistingTimer(let bubble):
-                self.bubbleColor = bubble.color
         }
     }
 }

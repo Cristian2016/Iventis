@@ -9,73 +9,30 @@ import ActivityKit
 import WidgetKit
 import SwiftUI
 
-struct BannerAttributes: ActivityAttributes {
-    public struct ContentState: Codable, Hashable {
-        // Dynamic stateful properties about your activity go here!
-        var emoji: String
-    }
-
-    // Fixed non-changing properties about your activity go here!
-    var name: String
-}
-
-///Live Activity Banner
 struct Banner: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: BannerAttributes.self) { context in
-            // Lock screen/banner UI goes here
-            VStack {
-                Text("Hello \(context.state.emoji)")
-            }
-            .activityBackgroundTint(Color.cyan)
-            .activitySystemActionForegroundColor(Color.black)
-
+            LockScreenBanner(context: context)
         } dynamicIsland: { context in
             DynamicIsland {
-                // Expanded UI goes here.  Compose the expanded UI through
-                // various regions, like leading/trailing/center/bottom
                 DynamicIslandExpandedRegion(.leading) {
-                    Text("Leading")
+                    //                    MinimalBanner(context: context)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text("Trailing")
+                    //                    MinimalBanner(context: context)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    Text("Bottom \(context.state.emoji)")
-                    // more content
+                    //                    MinimalBanner(context: context)
                 }
             } compactLeading: {
-                Text("L")
             } compactTrailing: {
-                Text("T \(context.state.emoji)")
+                MinimalBanner(context: context)
+                    .frame(width: 60)
             } minimal: {
-                Text(context.state.emoji)
+                Text(context.state.color)
             }
-            .widgetURL(URL(string: "http://www.apple.com"))
-            .keylineTint(Color.red)
+            //            .widgetURL(URL(string: "http://www.apple.com"))
+            //            .keylineTint(Color.red)
         }
     }
-}
-
-extension BannerAttributes {
-    fileprivate static var preview: BannerAttributes {
-        BannerAttributes(name: "Bubble")
-    }
-}
-
-extension BannerAttributes.ContentState {
-    fileprivate static var smiley: BannerAttributes.ContentState {
-        BannerAttributes.ContentState(emoji: "😀")
-    }
-    
-    fileprivate static var starEyes: BannerAttributes.ContentState {
-        BannerAttributes.ContentState(emoji: "🤩")
-    }
-}
-
-#Preview("Notification", as: .content, using: BannerAttributes.preview) {
-   Banner()
-} contentStates: {
-    BannerAttributes.ContentState.smiley
-    BannerAttributes.ContentState.starEyes
 }

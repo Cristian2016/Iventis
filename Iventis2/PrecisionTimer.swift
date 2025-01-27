@@ -3,7 +3,7 @@
 //  Timers (iOS)
 //
 //  Created by Cristian Lapusan on 13.03.2023.
-//
+//https://stackoverflow.com/questions/71540961/how-to-call-swift-function-at-specified-date-time
 
 import Foundation
 
@@ -14,6 +14,7 @@ class PrecisionTimer {
         let timer = DispatchSource.makeTimerSource(flags: .strict, queue: queue)
         return timer
     }()
+    
     private(set) var state: State = .suspended
     
     private var handler: (() -> Void)?
@@ -30,6 +31,7 @@ class PrecisionTimer {
         switch action {
             case .start:
                 if state == .suspended { resume() } else { return }
+                
             case .kill:
                 timer.setEventHandler {}
                 timer.cancel()
@@ -44,9 +46,7 @@ class PrecisionTimer {
         timer.resume()
     }
     
-    deinit {
-        perform(.kill)
-    }
+    deinit { perform(.kill) }
 }
 
 extension PrecisionTimer {

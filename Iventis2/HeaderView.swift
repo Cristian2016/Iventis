@@ -40,6 +40,8 @@ struct HeaderView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .frame(maxWidth: .infinity)
+        .interceptsGestures()
         .onChange(of: dynamicTypeSize) {_, new in
             let largerSize = new >= .accessibility1
             
@@ -77,11 +79,23 @@ extension HeaderView {
         }
         
         //short version: Tap, or long press
-        nonisolated(unsafe) static let palette = Content("Colors", "Choose counter color.")
+        nonisolated(unsafe) static let palette = Content("Counter", "Choose color.")
         
-        nonisolated(unsafe) static let counters = Content("Counters", "Stopwatch or timer.")
-                
+        nonisolated(unsafe) static let bannerRankBubble = Content("\(Image.lockScreen) Lock Screen", "Show counter on lock screen.")
+        
         nonisolated(unsafe) static let durationPicker1 = Content("Timer Duration")
+        
+        static func editTimer(with duration:String) -> Content {
+            Content("Edit", "\(duration) timer.")
+        }
+        
+        nonisolated(unsafe) static let editStopwatch = Content("Edit", "Convert stopwatch into timer.")
+        
+        nonisolated(unsafe) static let moveSession = Content("Move Session", "to another counter.")
+        
+        static func moveSessionTo(_ targetBubble:String?) -> HeaderView.Content {
+            Content("Move Session", "to '\(targetBubble ?? "No Name")' counter.")
+        }
     }
 }
 

@@ -15,12 +15,12 @@ struct LeftStrip: View {
     var body: some View {
         Color.clear
             .frame(width: 40)
-            .contentShape(.rect) //use if color clear otherwise gesture will not work
+            .interceptsGestures()
             .ignoresSafeArea()
             .gesture(
                 DragGesture(minimumDistance: 1)
                     .onEnded { _ in
-                        viewModel.secretary.pallete(.show)
+                        viewModel.secretary.palette(.show)
                     }
             )
     }

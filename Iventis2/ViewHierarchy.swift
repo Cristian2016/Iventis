@@ -15,14 +15,15 @@ struct ViewHierarchy: View {
         @Bindable var secretary = viewModel.secretary //⚠️
         
         NavigationStack(path: $secretary.path) {
-            BubbleList()
-                .overlay(alignment: .leading) { LeftStrip() }
+            BubbleList(secretary.bubbleListFilter)
+        }
+        .overlay {
+            TransparentOverlay(!secretary.overlays.isEmpty)
+            PaletteOverlay(secretary.paletteShows)
+            BubbleNotesOverlay(secretary.notesBubble)
+            ControlOverlay(bubble: secretary.controlOverlayBubble)
+            StartDelayOverlay(bubble: secretary.moreOverlayBubble)
+            LapNotesOverlay(secretary.notesLap)
         }
     }
-}
-
-#Preview {
-    ViewHierarchy()
-        .modelContainer(for: Bubble.self, inMemory: true)
-        .environment(ViewModel.shared)
 }

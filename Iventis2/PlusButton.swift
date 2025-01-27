@@ -8,8 +8,8 @@
 import SwiftUI
 
 struct PlusButton: View {
+    @AppStorage(.Storage.showPlusButton) private var showPlusButton = true
     @Environment(ViewModel.self) private var viewModel
-    @AppStorage(.Key.showPlusButton) private var showPlusButton = true
     
     var body: some View {
         if showPlusButton {
@@ -23,7 +23,7 @@ struct PlusButton: View {
     }
     
     private func showPalette() {
-        viewModel.secretary.pallete(.show)
+        viewModel.secretary.palette(.show)
     }
 }
 

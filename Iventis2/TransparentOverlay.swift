@@ -12,10 +12,15 @@ struct TransparentOverlay: View {
     @Environment(ViewModel.self) private var viewModel
     
     var body: some View {
-        if !viewModel.secretary.overlays.isEmpty {
-            Color.black.opacity(.Opacity.overlay)
-                .ignoresSafeArea() //4
-                .onTapGesture { viewModel.secretary.stripOverlay() }
-        }
+        Color.black.opacity(.Opacity.overlay)
+            .ignoresSafeArea() //4
+            .onTapGesture {
+                viewModel.secretary.userTappedBackground = true
+                viewModel.secretary.stripOverlay()
+            }
+    }
+    
+    init?(_ show:Bool) {
+        guard show else { return nil }
     }
 }

@@ -2,15 +2,24 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>INIntentsSupported</key>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>ToggleLatestCounter</string>
-		<string>StartCounter</string>
+		<string>com.Me.Iventis2.appRefresh</string>
 	</array>
-	<key>AppIntents</key>
+	<key>CFBundleGetInfoString</key>
+	<false/>
+	<key>CFBundleURLTypes</key>
 	<array>
-		<string>ToggleLatestCounter</string>
-		<string>StartCounter</string>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>com.EZ.myApp</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>ez</string>
+			</array>
+		</dict>
 	</array>
 	<key>INAlternativeAppNames</key>
 	<array>
@@ -27,9 +36,14 @@
 			<string>Timer</string>
 		</dict>
 	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict/>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Save sessions as Calendar App events.</string>
 	<key>UIBackgroundModes</key>
 	<array>
-		<string>remote-notification</string>
+		<string>fetch</string>
+		<string>processing</string>
 	</array>
 </dict>
 </plist>

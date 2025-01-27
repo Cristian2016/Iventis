@@ -29,7 +29,7 @@ extension ConfirmationLabel {
         let imageName:String
         let message:String
         
-        static let autolockOff = Content(imageName: "noSleep1", message: "Display Sleep OFF")
+        static let autolockOff = Content(imageName: "noSleep", message: "Display Sleep Not Allowed")
         static let autolockON = Content(imageName: "allowedToSleep", message: "Display Sleep Allowed")
         static let rotatePhone = Content(imageName: "rotatePhone", message: "Rotate phone to landscape to see hints.")
     }

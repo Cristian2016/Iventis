@@ -12,108 +12,118 @@ import Foundation
 import MyPackage
 import SwiftData
 
+extension NSNotification.Name {
+    static let bubbleNoteChanged = NSNotification.Name("bubbleNoteChanged")
+}
+
 struct BubbleCell: View {
     @Environment(ViewModel.self) private var viewModel:ViewModel
-    @Environment(\.scenePhase) private var phase
-                
+    
+    @AppStorage("showActiveSessionLabel") private var showActiveSessionLabel = true
+    @AppStorage("bannerRank", store: .shared) private var bannerRank = -1
+        
     private var bubble:Bubble
     
+    //MARK: -
     var body: some View {
-        let isRunning = bubble.updater.isRunning
-        
-        HStack {
-            if isRunning { DynamicCapsule() }
+        if !bubble.markedForDeletion {
+            let isRunning = bubble.updater.isRunning
             
-            BubbleCellDisplay(bubble: bubble)
-            .onTapGesture { handleTap() }
+            HStack {
+                if isRunning { DynamicCapsule() }
+                
+                Display(bubble: bubble)
+                    .onTapGesture { toggleBubble() }
+                    .onLongPressGesture { viewModel.closeSession(of: bubble) }
+                
+                RightSide
+            }
+            .disableAnimation()
+            .interceptsGestures() //3
+            .listRowBackground(bubble.favoriteDate == nil ? Color.clear : nil)
+            .onTapGesture { toggleDetailView() }
             .onLongPressGesture {
-                viewModel.closeSession(of: bubble)
+                viewModel.secretary.notesOverlay(.show, for: bubble)
             }
-            
-            detailRectangle
-        }
-        .contentShape(.rect) //3
-        .listRowBackground(bubble.favoriteDate == nil ? Color.clear : nil)
-        .listRowInsets(.init(top: 18, leading: 10, bottom: 18, trailing: 10))
-        .swipeActions(allowsFullSwipe: true) {
-            controlButton
-            moreOptionsButton
-        }
-        .swipeActions(edge: .leading, allowsFullSwipe: true) {
-            favButton
-            calButton
-        }
-        .task { @MainActor in
-            await refreshAndKill()
-        }
-        .onChange(of: phase) {
-            let returnsFromBackground = $0 == .background && $1 == .inactive
-            
-            if returnsFromBackground {
-                Task {@MainActor in
-                    await refreshAndKill()
-                }
+            .swipeActions(allowsFullSwipe: true) {
+                ControlButton
+                DelayButton
             }
+            .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                FavoriteButton
+            }
+            .overlay(alignment: .topTrailing) {
+                BannerRankLabel(bubble: bubble, bannerRank: bannerRank)
+            }
+            .overlay {
+                StartDelayButton(startDelay: bubble.startDelay)
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
     
     //MARK: - Lego
-    private var calButton:some View {
-        let calImage = bubble.hasCalendar ? "calendarSlash" : "calendar"
-        let color = bubble.hasCalendar ? Color.gray : .blue
-        
-        return Button {
-            bubble.toggleCalendar()
-        } label: {
-            Label("Calendar", image: calImage)
-        }
-        .tint(color)
-    }
-    
-    private var favButton:some View {
+    private var FavoriteButton:some View {
         let image = bubble.favoriteDate != nil ? "star.slash" : "star"
         let color1 = bubble.favoriteDate != nil ? Color.gray : .purple
         
         return Button {
-            bubble.toggleFavorite()
+            viewModel.toggleFavorite(for: bubble)
         } label: {
             Label("Favorite", systemImage: image)
         }
         .tint(color1)
     }
-    
-    private var controlButton:some View {
+        
+    private var ControlButton:some View {
         Button {
-            viewModel.secretary.control(.show, for: bubble)
+            viewModel.secretary.controlOverlay(.show, for: bubble)
         } label: {
-            Label("Control", systemImage: "slider.horizontal.3")
+            Label("Control", systemImage: "slider.vertical.3")
         }
         .tint(.red)
     }
     
-    private var moreOptionsButton:some View {
+    private var DelayButton:some View {
         Button {
-            viewModel.secretary.moreOptions(.show, for: bubble)
+            viewModel.secretary.moreOverlay(.show, for: bubble)
         } label: {
-            Label("More", systemImage: "ellipsis.circle.fill")
+            Label("Delay & Color", systemImage: "paintpalette")
         }
-        .tint(.gray)
+        .tint(.grayBlue1)
     }
-        
-    private var detailRectangle:some View {
-        Color.clear
-            .overlay(alignment: .leading) {
-                VStack(alignment: .leading) {
-                    DynamicText(bubble.name)
-                    if bubble.isTimer {
-                        DynamicText(bubble.initialClock.hms)
+    
+    private var RightSide:some View {
+        HStack {
+            VStack(alignment: .leading) {
+                DynamicText(bubble.note)
+                    .onLongPressGesture {
+                        if bubble.note == .Hint.counterNote {
+                            viewModel.secretary.notesOverlay(.show, for: bubble)
+                            viewModel.removeNote(for: bubble)
+                        } else {
+                            viewModel.removeNote(for: bubble)
+                            if let latestSession = bubble.latestSession {
+                                viewModel.updateEvent(
+                                    .title, for: latestSession.persistentModelID
+                                )
+                            }
+                        }
                     }
-                    DynamicSystemImage(.init(bubble.hasCalendar, "calendar"))
+                
+                if bubble.isTimer {
+                    DynamicText(bubble.initialClock.hms)
+                }
+                
+                //⚠️ causes crash when bubble.reset called
+                let show = !(bubble.latestSession?.isClosed ?? true)
+                if show && showActiveSessionLabel {
+                    SmallDynamicImage(.init(show, "active"))
                 }
             }
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-            .frame(minWidth: 100)
+            Spacer()
+        }
+        .frame(minWidth: 110)
     }
     
     //MARK: -
@@ -123,38 +133,28 @@ struct BubbleCell: View {
     }
     
     //MARK: -
-    private func handleTap() {
+    private func toggleBubble() {
         UserFeedback.singleHaptic(.medium)
-        
-        viewModel.toggle(bubble)
-        bubble.updater.toggle() //2.1
+        viewModel.toggle(bubble) //model
+        bubble.updater.toggle() //UI bubbleCell.display
     }
     
-    ///Bubble.onAppear
-    private func refreshAndKill() async {
-        /*
-         1 check if it's an overdue timer
-         2 refresh bubble.timeComponents
-         3 kill timer if overdue
-         */
-                
-        let (isOverdue, date) = await ViewModel.shared.isOverdue(bubble) //1
-        
-        bubble.updater.refresh(isOverdue) //2
-        
-        if isOverdue {
-            await ViewModel.shared.killTimer(bubble, at: date) //3
-        }
+    private func toggleDetailView() {
+        let showDetailView = viewModel.secretary.path.isEmpty
+        viewModel.secretary.path = showDetailView ? [bubble] : []
     }
 }
 
 struct BubbleCircle:View {
+    @Environment(ViewModel.self) private var viewModel:ViewModel
+    @Environment(\.scenePhase) private var phase
+    
     let bubble:Bubble
+    private let color:Color
+    
+    private var siriCounter:Bool { bubble.color == .siri }
     
     var body: some View {
-        let color = Color(bubble.color.name)
-        let siriCounter = bubble.color == .siri
-        
         if siriCounter {
             Circle()
                 .fill(color)
@@ -165,6 +165,11 @@ struct BubbleCircle:View {
                 .fill(color)
                 .frame(width: 30, height: 30)
         }
+    }
+    
+    init(bubble: Bubble) {
+        self.bubble = bubble
+        self.color = Color(bubble.color.name)
     }
 }
 
@@ -190,7 +195,7 @@ struct DynamicCapsule:View {
         Capsule()
             .foregroundStyle(.darkGreen)
             .frame(width: 6)
-            .padding([.top, .bottom])
+            .padding([.top, .bottom], 6)
     }
 }
 
@@ -205,6 +210,36 @@ struct DynamicSystemImage:View {
         if show {
             Image(systemName: imageName)
                 .font(font)
+        }
+    }
+    
+    init?(_ content:Content) {
+        self.imageName = content.image
+        self.show = content.show
+    }
+    
+    struct Content {
+        let show:Bool
+        let image:String
+        
+        init(_ show: Bool, _ image: String) {
+            self.show = show
+            self.image = image
+        }
+    }
+}
+
+struct SmallDynamicImage:View {
+    @Environment(\.verticalSizeClass) private var sizeClass
+    private let imageName:String
+    private let show:Bool
+    
+    var body: some View {
+        let fontSize = sizeClass == .regular ? CGFloat(16) : 25
+        
+        if show {
+            Image(imageName)
+                .font(.system(size: fontSize, weight: .medium))
         }
     }
     
@@ -251,18 +286,3 @@ struct DynamicImage:View {
         }
     }
 }
-
-//#Preview {
-//    let bubble = Bubble(.timer(1800), .red)
-//    bubble.hasCalendar = true
-//    bubble.name = "Outdoor"
-//
-//    let context = bubble.modelContext
-//
-//    return BubbleCell(bubble: bubble)
-//        .environment(ViewModel.shared)
-//}
-
-//#Preview {
-//    DynamicCapsule()
-//}
