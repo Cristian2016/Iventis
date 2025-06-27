@@ -295,6 +295,16 @@ extension Date {
         return dateFormatter.string(from: self)
     }
     
+    var monthYearDay: String {
+        let dateFormatter = DateFormatter()
+        
+        dateFormatter.locale = Locale(identifier: "us_US")
+        dateFormatter.calendar = Calendar(identifier: .gregorian)
+        dateFormatter.dateFormat = "MMM. d yyyy"
+        
+        return dateFormatter.string(from: self)
+    }
+    
     var hms: String {
         let dateFormatter = DateFormatter()
         
@@ -445,6 +455,13 @@ struct StandarShadow : ViewModifier {
     }
 }
 
+struct StandarShadow2 : ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .shadow(color: .black.opacity(0.3), radius: 1, x: 1, y:1)
+    }
+}
+
 struct StandarShadow1 : ViewModifier {
     func body(content: Content) -> some View {
         content
@@ -542,9 +559,9 @@ public extension Image {
     static let device = Image(systemName: "iphone.radiowaves.left.and.right")
     static let clock = Image(systemName: "clock")
     
-    static let one = Image(systemName: "1.circle")
-    static let two = Image(systemName: "2.circle")
-    static let three = Image(systemName: "3.circle")
+    static let one = Image(systemName: "1.circle.fill")
+    static let two = Image(systemName: "2.circle.fill")
+    static let three = Image(systemName: "3.circle.fill")
     
     static let closedLock = Image(systemName: "lock")
     static let openLock = Image(systemName: "lock.open")

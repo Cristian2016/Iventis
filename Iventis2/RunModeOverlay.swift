@@ -9,31 +9,35 @@ import SwiftUI
 import MyPackage
 
 struct RunModeOverlay: View {
+    typealias Position = PaletteOverlay.Position
+    
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(ViewModel.self) private var viewModel
     
     @AppStorage(.Key.tabs) private var selectedTab = TabName.presets.rawValue
     
-    @Binding var scrollposition:PaletteOverlay.Position?
+    @Binding var scrollposition:Position?
     
     var selectedColor:Bubble.Color
             
     //MARK: -
     var body: some View {
-        layout {
-            ButtonStack(selectedColor) {
-                createStopwatch(selectedColor)
-            } _: {
-                withAnimation {
-                    scrollposition = .durationPicker
+        VStack {
+            if isPortrait {
+                CounterStack(selectedColor) {
+                    createStopwatch(selectedColor)
+                } _: {
+                    withAnimation {
+                        scrollposition = .durationPicker
+                    }
                 }
             }
-            
+
             VStack {
                 SegmentedPicker(selectedTab: $selectedTab)
-                
+
                 let isPresetsVisible = selectedTab == "presets"
-                
+
                 PresetsList(bubbleColor: selectedColor)
                     .opacity(isPresetsVisible ? 1.0 : 0.0)
                     .overlay {
@@ -53,7 +57,11 @@ struct RunModeOverlay: View {
     private var layout:AnyLayout {
         verticalSizeClass == .regular ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())
     }
-    
+
+    private var isPortrait:Bool {
+        verticalSizeClass == .regular
+    }
+
     private var segmentedPicker:some View {
         Picker("More Timers", selection: $selectedTab) {
             Text(TabName.presets.displayName)
@@ -73,8 +81,9 @@ struct RunModeOverlay: View {
     }
     
     //MARK: -
-    init?(_ selectedColor: Bubble.Color?, _ scrollPosition:Binding<PaletteOverlay.Position?>) {
+    init?(_ selectedColor: Bubble.Color?, _ scrollPosition:Binding<Position?>) {
         guard let selectedColor else { return nil }
+        
         _scrollposition = scrollPosition
         self.selectedColor = selectedColor
     }
@@ -112,7 +121,7 @@ extension RunModeOverlay {
         }
     }
     
-    struct ButtonStack : View {
+    struct CounterStack : View {
         let selectedColor: Bubble.Color
         
         let createStopwatch:() -> ()

@@ -17,7 +17,7 @@ struct CalendarToggle: View {
     @State private var showAlert = false //each time the user touches the toggle
     @State private var isToggleOn:Bool
     
-    private let bubble:Bubble
+    private var bubble:Bubble
     
     @State private var alertText:String?
         
@@ -55,7 +55,7 @@ struct CalendarToggle: View {
                         Image.info
                             .onTapGesture {
                                 withAnimation {
-                                    alertText = "'Auto-Cal' saves ended sessions as calendar events."
+                                    alertText = "Enable 'Auto-Cal' to save ended sessions as calendar events automatically."
                                     showAlert.toggle()
                                 }
                             }
@@ -99,7 +99,7 @@ struct CalendarToggle: View {
             bubble.hasCalendar.toggle()
             
             if bubble.hasCalendar {
-                alertText = "Ended sessions will be saved as calendar events."
+                alertText = "Ended sessions will be saved as calendar events automatically."
                 showAlert.toggle()
             }
         }

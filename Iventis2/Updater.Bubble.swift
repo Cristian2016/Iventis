@@ -246,6 +246,14 @@ extension Bubble {
                     
                     let value = bubble.isTimer ? bubble.initialClock - totalProgress : totalProgress
                     
+                    //⚠️ will it fix negative timer?
+                    if value < 0 {
+                        DispatchQueue.main.async {
+                            self.display = Self.done
+                            return
+                        }
+                    }
+                    
                     let display = value.durationComponents
                     
                     DispatchQueue.main.async {

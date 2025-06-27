@@ -29,6 +29,7 @@ struct LapNotesOverlay: View {
                 
                 NotesGrid(lap, allNotes, $enteredText)
             }
+            .frame(maxHeight: 350)
         } bottom: {
             
         } dragAction: {
@@ -42,7 +43,6 @@ struct LapNotesOverlay: View {
             
             assignAndCreateNote()
         }
-        .frame(maxHeight: 350)
         .padding(.vertical)
     }
     

@@ -120,7 +120,6 @@ final class ViewModel:Sendable {
     
     //MARK: - Model manipulation
     func createBubble(_ kind:Bubble.Kind, color: Bubble.Color) async -> ID? {
-        
         let bubble = Bubble(kind, color)
         bubble.hintToNote()
         container.mainContext.insert(bubble)
@@ -233,6 +232,7 @@ final class ViewModel:Sendable {
         try? container.mainContext.save()
     }
     
+    //MARK: - Deletes
     func delete(bubble:Bubble) {
         let rank = bubble.rank
         
@@ -267,6 +267,8 @@ final class ViewModel:Sendable {
     func delete(day:Day) async {
         let bubble = day.bubble
         let id = day.id
+        
+        day.markedForDeletion = true
                 
         removeAddNoteButton(for: bubble)
         
@@ -318,6 +320,8 @@ final class ViewModel:Sendable {
             let bubble = day.bubble
         else { return }
         
+        session.markedForDeletion = true
+        
         removeSessionMoves(for: session)
         removeAddNoteButton(for: bubble)
         
@@ -364,6 +368,8 @@ final class ViewModel:Sendable {
             let bubble = day.bubble
         else { return }
         
+        lap.markedForDeletion = true
+        
         removeAddNoteButton(for: bubble)
         
         guard lap.alone else {
@@ -408,6 +414,7 @@ final class ViewModel:Sendable {
         try? context.save()
     }
     
+    //MARK: -
     func assignAndCreateNote(enteredText: inout String, to bubble:Bubble) {
         guard !enteredText.isEmpty else { return }
         
@@ -432,6 +439,8 @@ final class ViewModel:Sendable {
     func assignAndCreateNote(enteredText: inout String, to lap:Lap) {
         guard !enteredText.isEmpty else { return }
         
+        let context = container.mainContext
+        
         enteredText.removeWhiteSpaceAtBothEnds()
         
         if enteredText.isEmpty { return }
@@ -439,11 +448,22 @@ final class ViewModel:Sendable {
         secretary.confirmation(show: .noteCreated)
         
         let bubble = lap.runMode?.session?.day?.bubble
-        let note = LapNote(text: enteredText, lap: lap, bubble: bubble)
         
-        lap.modelContext?.insert(note)
-        lap.note = enteredText
-        try? lap.modelContext?.save()
+        let fakeLap = lap.note == "does not exist yet"
+        
+        let note = LapNote(
+            text: enteredText, lap: fakeLap ? nil : lap, bubble: bubble
+        )
+        
+        context.insert(note)
+
+        if fakeLap {
+            bubble?.upnextLapNote = enteredText
+        } else {
+            lap.note = enteredText
+        }
+        
+        try? context.save()
     }
     
     func setNote(_ note:String, for notable:Notable) {
@@ -451,13 +471,12 @@ final class ViewModel:Sendable {
         
         let context = container.mainContext
         
-        //set note here
-        notable.note = note
-        
         secretary.confirmation(show: .noteCreated)
                 
         if let bubble = notable as? Bubble {
             //if note exists, update date, else create new note
+            
+            bubble.note = note
             
             let predicate = #Predicate<BubbleNote>{ $0.note == note }
             let descriptor = FetchDescriptor(predicate: predicate)
@@ -474,9 +493,18 @@ final class ViewModel:Sendable {
             }
             
         } else if let lap = notable as? Lap {
+            let fakeLap = lap.note == "does not exist yet"
+            
+            if !fakeLap {
+                lap.note = note
+            } else {
+                lap.runMode?.session?.day?.bubble?.upnextLapNote = note
+            }
+            
             let predicate = #Predicate<LapNote>{ $0.note == note }
             let descriptor = FetchDescriptor(predicate: predicate)
             
+            //update date and reassign bubble
             if let existingLapNote = try? context.fetch(descriptor).first {
                 //update date, so that note moves on top of the list
                 existingLapNote.date = .now
@@ -485,12 +513,16 @@ final class ViewModel:Sendable {
                 existingLapNote.bubble = lap.runMode?.session?.day?.bubble
             } else {
                 let bubble = notable as? Bubble
-                let note = LapNote(text: note, lap: lap, bubble: bubble)
+                let note = LapNote(text: note, lap: fakeLap ? nil : lap, bubble: bubble)
                 context.insert(note)
             }
             
             let sessionID = lap.runMode?.session?.persistentModelID
-            updateEvent(.notesAndTitle, for: sessionID)
+            
+            //crash if it updates calendar event for a fake lap
+            if !fakeLap {
+                updateEvent(.notesAndTitle, for: sessionID)
+            }
         }
                 
         if context.hasChanges {
@@ -526,12 +558,18 @@ final class ViewModel:Sendable {
     }
     
     func removeAllData() {
-        Task.detached {
-            let actor = BackgroundActor(modelContainer: self.container)
-            
-            await actor.perform { context in
-                try? context.delete(model: Bubble.self)
-                try? context.save()
+        withAnimation {
+            secretary.path = []
+        }
+        
+        delayExecution(.now() + 1.0) {
+            Task.detached {
+                let actor = BackgroundActor(modelContainer: self.container)
+                
+                await actor.perform { context in
+                    try? context.delete(model: Bubble.self)
+                    try? context.save()
+                }
             }
         }
     }
@@ -557,11 +595,7 @@ final class ViewModel:Sendable {
             }
         }
     }
-    
-    func fetchSessions(for bubbleID:ID) async -> [Session] {
-        return []
-    }
-    
+        
     private let minutes = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
     
     private func repeatTimer(_ timer:Bubble) {
@@ -675,7 +709,7 @@ final class ViewModel:Sendable {
                 repeatTimer(bubble)
         }
         
-        bubble.removeStartDelay()
+        bubble.removeStartDelay() 
         
         try? context?.save()
                 
@@ -766,10 +800,18 @@ final class ViewModel:Sendable {
             LiveActivityManager.shared.refresh(.closeSession, for: bubble)
         }
     }
-        
+
+    //⚠️ missing context.save here caused a bug when deleting startDelay
     func reset(_ bubble:Bubble?) async {
         guard let bubble else { return }
-        
+
+        bubble.markAllDaysForDeletion()
+        bubble.days?.forEach {
+            $0.sessions?.forEach {
+                $0.markedForDeletion = true
+            }
+        } //⚠️ crash on reset
+
         /*
          cancel notification
          update bubbleCell.display
@@ -778,8 +820,7 @@ final class ViewModel:Sendable {
          */
         
         UserFeedback.singleHaptic(.light)
-        
-        bubble.removeStartDelay()
+
         removeAddNoteButton(for: bubble)
         removePlaceholderEvent(for: bubble)
         bubble.updater.refresh(.reset)
@@ -798,7 +839,7 @@ final class ViewModel:Sendable {
         }
         
         let _ = await task.value
-        
+
         delayExecution(.now() + 0.5) {
             LiveActivityManager.shared.refresh(.reset, for: bubble)
         }
@@ -811,14 +852,17 @@ final class ViewModel:Sendable {
         let context = container.mainContext
         guard let bubble = context.model(for: id) as? Bubble else { return }
         bubble.note = "Siri"
-        
+
+        //UI update
+        bubble.updater.toggle()
+        LiveActivityManager.shared.refresh(.start, for: bubble)
+
         let day = day(for: bubble)
         let newSession = Session(day: day)
         
         let newRunMode = RunMode(newSession)
         
         let newLap = Lap(runMode: newRunMode)
-//        secretary.addNoteButton(.show, lap: newLap)
         
         context.insert(newLap)
         
@@ -828,8 +872,6 @@ final class ViewModel:Sendable {
             //⚠️ fi
             delayExecution(.now() + 0.03) {
                 self.setBannerRank(.value(bubble.rank)) //set banner first
-                bubble.updater.toggle() //UI update
-                LiveActivityManager.shared.refresh(.start, for: bubble)
                 
                 //timers only, notifications
                 guard bubble.isTimer else { return }
@@ -850,6 +892,12 @@ final class ViewModel:Sendable {
             print("error at start")
         }
     } //⚠️2
+    
+    private var bubbleCount:Int {
+        let context = container.mainContext
+        
+        return (try? context.fetchCount(FetchDescriptor<Bubble>())) ?? 0
+    }
     
     //MARK: - Recent Duration
     func saveRecentDuration(_ value:TimeInterval) {
@@ -973,6 +1021,7 @@ final class ViewModel:Sendable {
     
     private init() {
         observe_ToggleBubbleIntent()
+        observe_StartCounterIntent()
     }
 }
 
@@ -1011,7 +1060,23 @@ extension ViewModel {
             }
         }
     }
-    
+
+    private func observe_StartCounterIntent() {
+        let center = NotificationCenter.default
+        let notifications = center.notifications(named: .startCounter)
+
+        task = Task {
+            for await notification in notifications {
+                if notification.name == .startCounter {
+                    let seconds = notification.userInfo!["startCounter"] as! TimeInterval
+                    let kind = seconds == 0 ? Bubble.Kind.stopwatch : .timer(seconds)
+                    let id = await createBubble(kind, color: .siri)
+                    startSiri(id)
+                }
+            }
+        }
+    }
+
     func bubble(with rank:Int?) -> Bubble? {
         guard let rank else { return nil }
         
@@ -1197,20 +1262,6 @@ extension ViewModel {
         return result
     }
     
-//    nonisolated
-//    func shouldCreatePlaceholder(for bubble:Bubble) async {
-//        guard
-//            bubble.hasCalendar,
-//            let latestSession = bubble.latestDay?.latestSession,
-//            !latestSession.hasPlaceholderEvent
-//        else { return }
-//        
-//        let id = latestSession.persistentModelID
-//        let sessionID = await createPlaceholder(for: id)
-//        
-//        latestSession.eventIdentifier = sessionID
-//    }
-    
     func createEvent(for sessionID:ID) {
         secretary.confirmation(show: .event)
         
@@ -1324,6 +1375,7 @@ extension ViewModel {
     
     private func delete(_ runMode:RunMode) {
         let id = runMode.persistentModelID
+        runMode.markedForDeletion = true
         
         UserFeedback.singleHaptic(.medium)
         let isLatestRunMode = runMode.isLatest

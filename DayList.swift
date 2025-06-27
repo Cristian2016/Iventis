@@ -16,7 +16,7 @@ struct DayList:View {
     
     @Binding var needlePosition:Int
     @Query private var days:[Day]
-    private let bubble:Bubble
+    private var bubble:Bubble
             
     //MARK: -
     var body: some View {
@@ -112,6 +112,7 @@ struct DayList:View {
         
         let predicate = #Predicate<Day> {
             $0.bubble?.persistentModelID == id
+            && !$0.markedForDeletion
         }
         
         let sort = SortDescriptor(\Day.date, order: .reverse)
@@ -140,35 +141,37 @@ struct DayCell:View {
     }
     
     var body: some View {
-        let value = weekDayStringAndNumber
-        let color = isToday ? Color.red : .primary
-        
-        Circle()
-            .fill(.listSectionBackground)
-            .overlay { CircleStroke() }
-            .overlay {
-                VStack {
-                    Text(value.weekdDay)
-                        .font(.system(size: 16))
-                    Text(value.number)
-                        .font(.system(size: 26))
-                        .foregroundStyle(color)
+        if !day.markedForDeletion {
+            let value = weekDayStringAndNumber
+            let color = isToday ? Color.red : .primary
+            
+            Circle()
+                .fill(.listSectionBackground)
+                .overlay { CircleStroke() }
+                .overlay {
+                    VStack {
+                        Text(value.weekdDay)
+                            .font(.system(size: 16))
+                        Text(value.number)
+                            .font(.system(size: 26))
+                            .foregroundStyle(color)
+                    }
+                    .fontWeight(.medium)
+                    .disabled(true)
                 }
-                .fontWeight(.medium)
-                .disabled(true)
-            }
-            .onTapGesture { userTapsDay() }
-            .contextMenu {
-                Section {
-                    DeleteButton
-                } header: {
-                    Text("Day")
+                .onTapGesture { userTapsDay() }
+                .contextMenu {
+                    Section {
+                        DeleteButton
+                    } header: {
+                        Text("Day")
+                    }
                 }
-            }
-            .frame(height: 80)
-            .popover(isPresented: $showPopover) {
-                PopoverView(content: .day)
-            }
+                .frame(height: 80)
+                .popover(isPresented: $showPopover) {
+                    PopoverView(content: .day)
+                }
+        }
     }
     
     //MARK: -

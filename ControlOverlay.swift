@@ -10,7 +10,8 @@ import MyPackage
 import SwiftData
 
 struct ControlOverlay: View {
-    typealias CapsuleTitle = StartDelayOverlay.CapsuleTitle
+    @AppStorage(.Key.showBottomHint) private var showBottomHint = true
+
     typealias Manager = DurationPickerOverlay.Manager
     
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -19,30 +20,28 @@ struct ControlOverlay: View {
     @State private var segmentSelection = "recents"
     @State private var scrollPosition:Position? = .control
     
-    private let bubble:Bubble
+    private var bubble:Bubble
     
     //MARK: -
     var body: some View {
         AdaptableOverlay1 {
             VStack {
                 Handle()
-                
+                CapsuleTitle(.bubble(bubble))
+
                 ScrollView(.horizontal) {
                     LazyHStack {
-                        layout {
-                            RunModeView
-                            ControlStack(bubble: bubble)
-                        }
+                        RunModeView
                         .containerRelativeFrame(.horizontal)
                         .id(Position.control)
-                        
+
                         DurationPickerOverlay(viewModel.secretary.manager)
-                        .containerRelativeFrame(.horizontal)
-                        .id(Position.durationPicker)
+                            .containerRelativeFrame(.horizontal)
+                            .id(Position.durationPicker)
                     }
                     .scrollTargetLayout()
+                    .fixedSize()
                 }
-                .fixedSize(horizontal: false, vertical: true)
                 .scrollIndicators(.hidden)
                 .scrollTargetBehavior(.viewAligned)
                 .scrollPosition(id: $scrollPosition)
@@ -56,7 +55,7 @@ struct ControlOverlay: View {
                 viewModel.secretary.setDPManager(to: manager)
             }
         } bottom: {
-            
+            ControlStack(bubble: bubble)
         } dragAction: {
             viewModel.secretary.controlOverlay(.dismiss)
         }
@@ -91,6 +90,7 @@ struct ControlOverlay: View {
                     RecentsList(bubble: bubble)
                         .opacity(isPresetsVisible ? 0.0 : 1.0)
                 }
+                .padding(.trailing)
         }
     }
     
@@ -102,11 +102,7 @@ struct ControlOverlay: View {
     private var isPortrait:Bool {
         verticalSizeClass == .regular
     }
-    
-    private var layout:AnyLayout {
-        isPortrait ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())
-    }
-    
+
     private var hints:[LocalizedStringKey] {
         if let scrollPosition {
             switch scrollPosition {
@@ -139,7 +135,7 @@ struct ControlOverlay: View {
         switch scrollPosition {
             case .durationPicker:
                 viewModel.secretary.showSave ?
-                "Drag panel down to save." : "Long tap duration to clear."
+                "Drag panel down to save." : "Long tap duration to delete."
             default:
                 nil
         }
@@ -153,8 +149,11 @@ struct ControlOverlay: View {
 }
 
 struct StartDelayDisplay:View {
+    @AppStorage(.Key.startDelayExpanded) private var expanded = false
+    @State private var expand = false
+
     @Environment(ViewModel.self) private var viewModel
-    private let bubble:Bubble
+    private var bubble:Bubble
     
     private let initialStartDelay:Int
     @Binding var chosenStartDelay:Int
@@ -172,21 +171,45 @@ struct StartDelayDisplay:View {
     
     //MARK: -
     var body: some View {
-        content
-            .onTapGesture {
-                guard initialStartDelay != chosenStartDelay else { return }
-                
-                let startDelay = TimeInterval(chosenStartDelay)
-                viewModel.save(startDelay:startDelay, for: bubble)
-                
-                viewModel.secretary.controlOverlay(.dismiss)
+        if expanded || expand {
+            content
+                .onTapGesture {
+                    guard initialStartDelay != chosenStartDelay else { return }
+
+                    let startDelay = TimeInterval(chosenStartDelay)
+                    viewModel.save(startDelay:startDelay, for: bubble)
+
+                    viewModel.secretary.controlOverlay(.dismiss)
+                }
+                .onLongPressGesture {
+                    UserFeedback.singleHaptic(.medium)
+                    removeDelay()
+                }
+        } else {
+            Button {
+                withAnimation {
+                    //appStorage values do not fucking animate
+                    expand.toggle()
+
+                    delayExecution(.now() + 2.0) {
+                        expanded.toggle()
+                    }
+                }
+            } label: {
+                VStack {
+                    Label("Delay", systemImage: "arrow.trianglehead.clockwise.rotate.90")
+                        .frame(maxWidth: .infinity)
+                    Text("Delay counter start by seconds.")
+                        .foregroundStyle(.gray)
+                        .font(.body)
+                }
             }
-            .onLongPressGesture {
-                UserFeedback.singleHaptic(.medium)
-                removeDelay()
-            }
+            .buttonStyle(.bordered)
+            .font(.title)
+            .fontWeight(.medium)
+        }
     }
-    
+
     //MARK: - Lego
     private var content:some View {
         VStack(spacing: 0) {
@@ -228,7 +251,7 @@ struct StartDelayDisplay:View {
             if bubble.isRunning {
                 Text("To set start delay, [pause counter](ez://pauseCounter) first.")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(.ultraThinMaterial, in: .rect(cornerRadius: 8))
+                    .background(.ultraThinMaterial, in: .rect(cornerRadius: 14))
                     .myFont(.title2, lineLimit: nil)
             }
         }
@@ -257,9 +280,10 @@ struct StartDelayDisplay:View {
                 } label: {
                     Text("\(value)")
                         .frame(maxWidth: .infinity)
-                        .fontWeight(.medium)
+                        .fontWeight(.semibold)
                 }
                 .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
             }
         }
         .myFont()
@@ -287,41 +311,59 @@ struct CounterStack:View {
     let stopwatchAction:() -> ()
     let timerAction:() -> ()
     
-    init(_ color: Color, _ stopwatchAction: @escaping () -> Void, timerAction: @escaping () -> Void) {
-        self.color = color
-        self.stopwatchAction = stopwatchAction
-        self.timerAction = timerAction
-    }
-    
+    //MARK: -
     var body: some View {
+        let fillColor = siriColor ? .clear : color
+        
         HStack {
             Button {
                 stopwatchAction()
             } label: {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(color)
-                    .overlay {
-                        Text("Stopw")
-                            .font(.largeTitle)
-                            .fontWeight(.bold)
-                            .foregroundStyle(.white)
-                    }
+                ButtonLabel(fillColor, "Stopw")
             }
             
             Button {
                 timerAction()
             } label: {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(color)
-                    .overlay {
-                        Text("Timer")
-                            .font(.largeTitle)
-                            .fontWeight(.bold)
-                            .foregroundStyle(.white)
-                    }
+                ButtonLabel(fillColor, "Timer")
             }
         }
         .frame(height: 80)
+        .tint(.primary)
+    }
+    
+    private func ButtonLabel(_ fillColor:Color, _ title:String) -> some View {
+        RoundedRectangle(cornerRadius: 12)
+            .fill(fillColor)
+            .overlay {
+                Text(title)
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
+                    .foregroundStyle(fontColor)
+            }
+            .overlay {
+                if siriColor {
+                    RoundedRectangle(cornerRadius: 12).strokeBorder( .primary, lineWidth: 2)
+                }
+            }
+    }
+    
+    //MARK: -
+    init(_ color: Color, _ stopwatchAction: @escaping () -> Void, timerAction: @escaping () -> Void) {
+        self.color = color
+        self.stopwatchAction = stopwatchAction
+        self.timerAction = timerAction
+        
+        print("color \(color) \(color == Color("siri1"))")
+    }
+    
+    //MARK: -
+    private var siriColor:Bool {
+        color == Color("siri1")
+    }
+    
+    private var fontColor:Color {
+        siriColor ? .primary : .white
     }
 }
 
@@ -330,7 +372,7 @@ extension ControlOverlay {
     struct ButtonStack: View {
         @Environment(ViewModel.self) private var viewModel
         
-        private let bubble:Bubble
+        private var bubble:Bubble
         private let color:Color
         private let changeToStopwatch:() -> ()
         private let changeToTimer:() -> ()
@@ -406,7 +448,7 @@ extension ControlOverlay {
         @Environment(\.verticalSizeClass) private var verticalSizeClass
         
         @Environment(ViewModel.self) private var viewModel
-        let bubble:Bubble
+        var bubble:Bubble
         
         private let kinds:[Kind] = [.min(3), .min(5), .min(10),
                                     .min(15), .min(20), .min(30),
@@ -482,7 +524,7 @@ extension ControlOverlay {
         
         @Query(sort: [SortDescriptor(\RecentDuration.lastUsed, order: .reverse)], animation: .default) private var recentDurations:[RecentDuration]
         
-        let bubble:Bubble
+        var bubble:Bubble
         
         private func durations(rows:Int) -> [RecentDuration] {
             let extraDuration = RecentDuration(value: -1)
@@ -531,7 +573,7 @@ extension ControlOverlay {
                 }
                 .overlay(alignment: .bottom) {
                     if recentDurations.count < 3 {
-                        Text("Long tap duration to clear.")
+                        Text("Long tap duration to delete.")
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -573,7 +615,7 @@ extension ControlOverlay {
         @Environment(\.verticalSizeClass) private var verticalSizeClass
         @Environment(\.modelContext) private var modelContext
         
-        let bubble:Bubble
+        var bubble:Bubble
         
         //MARK: -
         var body: some View {
@@ -581,19 +623,30 @@ extension ControlOverlay {
                 DeleteButton
                 ResetButton
                     .disabled(bubble.state == .brandNew ? true : false)
+                
+                if !isPortait {
+                    Text("Calendar events will not be removed!")
+                        .foregroundStyle(.secondary)
+                        .font(.body)
+                        .padding(.horizontal, 14)
+                }
             }
             .frame(height: heigth)
             .tint(.black)
         }
         
         //MARK: - Lego
+        private var isPortait:Bool {
+            verticalSizeClass == .regular
+        }
+        
         private var DeleteButton:some View {
             Button(role: .destructive) {
                 viewModel.secretary.controlOverlayBubble = nil //⚠️ 1
                 viewModel.delete(bubble: bubble)
                 viewModel.secretary.controlOverlay(.dismiss)
             } label: {
-                UnevenRoundedRectangle(cornerRadii: leftRadii)
+                ContainerRelativeShape()
                     .fill(.red)
                     .overlay {
                         Label("Delete", systemImage: "xmark")
@@ -613,7 +666,7 @@ extension ControlOverlay {
                     viewModel.secretary.confirmation(show: .bubbleReset)
                 }
             } label: {
-                UnevenRoundedRectangle(cornerRadii: rightRadii)
+                ContainerRelativeShape()
                     .fill(bubble.state == .brandNew ? .cyan.opacity(0.4) : .cyan)
                     .overlay {
                         Label("Reset", systemImage: "arrow.uturn.backward")
@@ -638,7 +691,7 @@ extension ControlOverlay {
         }
         
         private var heigth:CGFloat {
-            verticalSizeClass == .regular ? 70 : 140
+            verticalSizeClass == .regular ? 70 : 240
         }
     }
     
@@ -664,8 +717,8 @@ struct TimerButton:View {
     var body: some View {
         Text(duration)
             .myFont(.title)
-            .padding([.leading, .trailing])
-            .padding([.top, .bottom], 10)
+            .padding(.horizontal)
+            .padding(.vertical, 10)
             .overlay(alignment: .trailing) { divider() }
             .interceptsGestures()
     }

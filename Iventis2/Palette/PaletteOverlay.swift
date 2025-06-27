@@ -5,43 +5,84 @@
 //  Created by Cristian Lapusan on 06.10.2024.
 //https://medium.com/@jakir/various-kind-of-grid-views-in-swiftui-a-comprehensive-guide-5650511937a0
 //⚠️ 1 use this or else picker will not update, if another overlay is shown and then dismissed
+//2 Stack(Views).scrollTargetLayout
 
 import SwiftUI
 import MyPackage
 import SwiftData
 
 struct PaletteOverlay: View {
+    @AppStorage(.Key.optionPurchase) private var optionPurchase:Date?
+    
     @State private var selectedColor:Bubble.Color?
-    @State private var scrollPosition:Position? = Position.palette
+    @State private var scrollPosition:Position? = .palette
     
+    @Environment(AppStoreLink.Store.self) private var appStore
     @Environment(ViewModel.self) private var viewModel
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
     
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    private var Palette:some View {
+        let showAppStoreLabel = !appStore.fullAccess && viewModel.secretary.showAppStoreLabel
+
+        return ColorPalette(selectedColor: $selectedColor)
+            .containerRelativeFrame(.horizontal)
+            .id(Position.palette)
+            .blur(radius: showAppStoreLabel ? 8.0 : 0.0)
+            .brightness(showAppStoreLabel ? -0.2 : 0.0)
+    }
+
+    private var layout:AnyLayout {
+        isPortrait ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())
+    }
+
+    func createStopwatch(_ color:Bubble.Color) {
+        Task {
+            let _ = await viewModel.createBubble(.stopwatch, color: color)
+            viewModel.secretary.palette(.dismiss)
+        }
+    }
+
     //MARK: -
     var body: some View {
-        AdaptableOverlay1(transition: .leading) {
-            VStack {
+        let showAppStoreLabel = !appStore.fullAccess && viewModel.secretary.showAppStoreLabel
+
+        let transition = viewModel.secretary.transition
+        
+        AdaptableOverlay1(transition: transition) {
+            layout {
                 Handle()
-                MixedHeader(scrollPosition, selectedColor)
-                
+
+                VStack {
+                    MixedHeader(scrollPosition, selectedColor)
+                    if let selectedColor, !isPortrait {
+                        RunModeOverlay.CounterStack(selectedColor) {
+                            createStopwatch(selectedColor)
+                        } _: {
+                            withAnimation {
+                                scrollPosition = .durationPicker
+                            }
+                        }
+                    }
+                }
+
                 ScrollView(.horizontal) {
                     LazyHStack {
-                        ColorPalette(selectedColor: $selectedColor)
-                            .containerRelativeFrame(.horizontal)
-                            .id(Position.palette)
-                        
+                        Palette
+
                         RunModeOverlay(selectedColor, $scrollPosition)
                             .containerRelativeFrame(.horizontal)
                             .id(Position.runModes)
-                        
+
                         DurationPickerOverlay(viewModel.secretary.manager)
                             .containerRelativeFrame(.horizontal)
                             .id(Position.durationPicker)
                     }
-                    .scrollTargetLayout()
+                    .scrollTargetLayout() //2
                 }
+                .clipShape(.rect(cornerRadius: showAppStoreLabel ? 10 : 0))
+                .scrollTargetBehavior(.viewAligned) //2
                 .scrollIndicators(.hidden)
-                .scrollTargetBehavior(.viewAligned)
                 .scrollPosition(id: $scrollPosition)
                 .onDisappear { selectedColor = nil }
                 .onChange(of: selectedColor) { _, _ in
@@ -53,17 +94,32 @@ struct PaletteOverlay: View {
                     handleScrollPositionChange($0, $1)
                     viewModel.secretary.scrollPosition = $1
                 }
+                .overlay {
+                    if showAppStoreLabel {
+                        AppStoreLink()
+                    }
+                }
             }
             .frame(height: height)
             .onDisappear {
                 viewModel.secretary.scrollPosition = nil
                 viewModel.secretary.setDPManager(to: nil)
             }
+            .task {
+                await appStore.setFullAccessKey()
+            }
         } bottom: {
-            
+            if !appStore.fullAccess {
+                LimitedVersionAlert()
+            }
         } dragAction: {
             viewModel.secretary.palette(.dismiss)
         }
+    }
+    
+    //MARK: -
+    private var isPortrait:Bool {
+        verticalSizeClass == .regular
     }
     
     private var height:CGFloat {
@@ -77,7 +133,7 @@ struct PaletteOverlay: View {
                 "Tap header."
             case .durationPicker:
                 viewModel.secretary.showSave ?
-                "Drag panel down to save." : "Long tap duration to clear."
+                "Drag panel down to save." : "Long tap duration to delete."
             default:
                 nil
         }

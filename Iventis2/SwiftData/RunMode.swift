@@ -117,26 +117,6 @@ extension RunMode {
         session?.latestRunMode == self
     }
     
-    func delete(_ kind:LapDeleteKind) {
-        switch kind {
-            case .one(let lap):
-                guard let lap else { return }
-                
-                lap.markedForDeletion = true
-                                
-                timerKilled = false
-                modelContext?.delete(lap)
-                
-            default:
-                let id = self.persistentModelID
-                let predicate = #Predicate<Lap>{
-                    $0.runMode?.persistentModelID == id
-                }
-                
-                try? modelContext?.delete(model: Lap.self, where: predicate)
-        }
-    }
-    
     enum LapDeleteKind {
         case one(Lap?)
         case allLaps

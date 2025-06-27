@@ -32,6 +32,7 @@ struct BubbleNotesOverlay: View {
                 
                 NotesGrid(bubble, allNotes, $enteredText)
             }
+            .frame(maxHeight: 350)
         } bottom: {
             
         } dragAction: {
@@ -45,7 +46,6 @@ struct BubbleNotesOverlay: View {
             
             assignAndCreateNote()
         }
-        .frame(maxHeight: 350)
         .padding(.vertical)
     }
     

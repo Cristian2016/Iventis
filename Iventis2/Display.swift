@@ -37,6 +37,12 @@ extension BubbleCell {
                 .padding()
                 .background { background }
                 .layoutPriority(1)
+                .onChange(of: bubble.updater.display) {
+                    if $1.contains("-") {
+                        bubble.updater.display = Bubble.Updater.done
+                    }
+                }
+            //will it fix
         }
         
         private var background:some View {
@@ -71,33 +77,59 @@ struct MaxBubbleCell:View {
     var bubble:Bubble
     
     var body: some View {
-        let fontColor = bubble.color.fontColor
-        
-        ZStack {
-            Color(bubble.color.name)
+        if !bubble.markedForDeletion {
+            let fontColor = bubble.color.fontColor
             
-            Text(bubble.updater.display)
-                .foregroundStyle(fontColor)
-                .lineLimit(1)
-                .monospacedDigit()
-                .font(.system(size: 260, weight: .semibold, design: .rounded))
-                .minimumScaleFactor(0.1)
-                .padding([.leading, .trailing], 30)
-                .onTapGesture { handleTap() }
-        }
-        .ignoresSafeArea(edges: [.bottom, .leading, .trailing])
-        .onLongPressGesture {
-            viewModel.closeSession(of: bubble)
-        }
-        .navigationTitle(title)
-        .overlay {
-            if !bubble.updater.isRunning && bubble.state != .timerIsDone {
-                fontColor.opacity(0.6)
-                    .frame(height: 30)
+            ZStack {
+                Color(bubble.color.name)
+                    .ignoresSafeArea(edges: [.leading, .bottom, .trailing])
+                
+                HStack {
+                    Text(bubble.updater.display)
+                        .foregroundStyle(fontColor)
+                        .lineLimit(1)
+                        .monospacedDigit()
+                        .font(.system(size: 260, weight: .semibold, design: .rounded))
+                        .minimumScaleFactor(0.1)
+                        .onTapGesture { handleTap() }
+                        .onLongPressGesture {
+                            viewModel.closeSession(of: bubble)
+                        }
+                        .frame(maxWidth: .infinity)
+                    
+                    VStack {
+                        Button {
+                            viewModel.secretary.moreOverlay(.show, for: bubble)
+                        } label: {
+                            Label("Delay & Color", systemImage: "paintpalette")
+                                .labelStyle(.iconOnly)
+                        }
+                        
+                        Button {
+                            viewModel.secretary.controlOverlay(.show, for: bubble)
+                        } label: {
+                            Label("Control", systemImage: "slider.vertical.3")
+                                .labelStyle(.iconOnly)
+                        }
+                    }
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.circle)
+                    .tint(.white)
+                    .padding()
+                }
+                .ignoresSafeArea(edges: [.top, .bottom, .trailing])
             }
-        }
-        .overlay {
-            StartDelayButton(startDelay: bubble.startDelay)
+            .navigationTitle(title)
+            .overlay {
+                if !bubble.updater.isRunning && bubble.state != .timerIsDone {
+                    fontColor.opacity(0.6)
+                        .frame(height: 30)
+                }
+                
+                StartDelayButton(startDelay: bubble.startDelay)
+            }
         }
     }
     

@@ -23,21 +23,21 @@ final class Secretary: @unchecked Sendable {
     //MARK: -
     var overlays = [Overlay]() //6 overlays
     
-    private(set) var paletteShows = false
+    var showAppStoreLabel = false
     
     var showBannerOverlay = false
     
     func bannerRankBubble(_ toggle:Toggle) {
         switch toggle {
             case .show:
-                showBannerOverlay = true
-                
+                withAnimation {
+                    showBannerOverlay = true
+                }
+
                 overlays.append(
                     .init(kind: .compactBubbleList,
-                          dismissAction: {
-                              self.showBannerOverlay = false
-                          }
-                         ))
+                          dismissAction: { self.showBannerOverlay = false })
+                )
             default:
                 showBannerOverlay = false
                 stripOverlay()
@@ -70,11 +70,15 @@ final class Secretary: @unchecked Sendable {
         }
     }
     
+    private(set) var paletteShows = false
+    var transition = Edge.leading
+    
     func palette(_ toggle:Toggle) {
         switch toggle {
             case .show:
                 withAnimation {
                     paletteShows = true
+                    
                     overlays.append(
                         .init(
                             kind: .palette,
@@ -178,7 +182,10 @@ final class Secretary: @unchecked Sendable {
                 } else {
                     let bubble = notable as? Bubble
                     
-                    notesBubble = bubble
+//                    withAnimation {
+                        notesBubble = bubble
+//                    }
+                    
                     if path.isEmpty {
                         bubbleListFilter = bubble?.rank
                     }
@@ -252,7 +259,6 @@ final class Secretary: @unchecked Sendable {
     func addNoteButton(_ toggle:Toggle, lap:Lap?, animation:Animation? = .default) {
         switch toggle {
             case .show:
-                guard addNoteButton == nil else { return }
                 withAnimation(animation) {
                     addNoteButton = lap
                 }
@@ -303,7 +309,10 @@ final class Secretary: @unchecked Sendable {
             return
         }
         
-        self.manager = manager
+        //⚠️ why the delay just to enable animation???
+        delayExecution(.now() + 0.10) {
+            self.manager = manager
+        }
     }
     
     //MARK: - 2

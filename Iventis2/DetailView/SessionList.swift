@@ -67,6 +67,7 @@ struct SessionList:View {
         let id = day.persistentModelID
         let predicate = #Predicate<Session>{
             $0.day?.persistentModelID == id
+            && !$0.markedForDeletion
         }
         
         let sort = SortDescriptor(\Session.openDate, order: .reverse)
@@ -79,8 +80,9 @@ struct SessionList:View {
 
 extension SessionList {
     struct UpNextBanner:View {
-        @State private var showPopover = false
         @Environment(ViewModel.self) private var viewModel
+        
+        @State private var showPopover = false
         
         private let kind:Bubble.Kind
         private let bubble:Bubble
@@ -113,23 +115,69 @@ extension SessionList {
             .onTapGesture {
                 viewModel.secretary.controlOverlay(.show, for: bubble)
             }
-            .transition(.asymmetric(insertion: .slide, removal: .opacity))
-            .popover(isPresented: $showPopover) {
-                let kind = bubble.isTimer ? "timer" : "stopwatch"
-                
-                let title:LocalizedStringKey = bubble.isTimer ? "Timer Mode" : "Stopwatch Mode"
-                let text:LocalizedStringKey = "Up next this counter will run as \(kind). To switch between run modes, swipe left on counter and choose ‘Control’. Long tap run mode to delete."
-                
-                let content = PopoverView.Content(title: title, body: text)
-                PopoverView(content: content)
+            .onAppear {
+                withAnimation(.default.delay(2.0)) {
+                    showAddNoteButton.toggle()
+                }
             }
+            .transition(.asymmetric(insertion: .slide, removal: .opacity))
         }
         
         //MARK: -
+        @State private var showAddNoteButton = false
+        
         private var Title:some View {
-            Text("Up Next")
-                .fontWeight(.semibold)
-                .font(.body)
+            Button {
+                if bubble.upnextLapNote == nil {
+                    addNoteForUpnextLap()
+                } else {
+                    withAnimation {
+                        showPopover = true
+                    }
+                }
+            } label: {
+                let title = bubble.upnextLapNote ??
+                (showAddNoteButton ? "Lap Note" : "Up Next")
+                
+                VStack(alignment: .leading) {
+                    HStack {
+                        if showAddNoteButton && bubble.upnextLapNote == nil {
+                            Image(systemName: "plus.circle.fill")
+                                .foregroundStyle(.blue)
+                        }
+                        Text(title)
+                            .fontWeight(.semibold)
+                            .font(.title3)
+                    }
+                    .font(.body)
+                    
+                    if bubble.upnextLapNote != nil {
+                        Text("Next lap's note.")
+                            .font(.callout)
+                            .truncationMode(.head)
+                            .lineLimit(1)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .tint(.primary)
+            .highPriorityGesture(longPress)
+            .popover(isPresented: $showPopover) {
+                PopoverView(content: .lapNoteHint(for: bubble.upnextLapNote))
+            }
+        }
+        
+        private var longPress:some Gesture {
+            LongPressGesture()
+                .onEnded { value in
+                    UserFeedback.singleHaptic(.medium)
+                    
+                    if bubble.upnextLapNote != nil {
+                        withAnimation {
+                            bubble.upnextLapNote = nil
+                        }
+                    }
+                }
         }
         
         @ViewBuilder
@@ -141,6 +189,7 @@ extension SessionList {
                 Text(text)
                 
             }
+            .lineLimit(1)
             .contentTransition(.numericText())
         }
         
@@ -167,6 +216,14 @@ extension SessionList {
                 .strokeBorder(.tertiary, style: .init(lineWidth: 1, lineCap: .butt, lineJoin: .round, dash: [5, 2], dashPhase: 1))
         }
         
+        private func addNoteForUpnextLap() {
+            let runMode =
+            RunMode(Session(day: Day(bubble: bubble)))
+            let lap = Lap(runMode: runMode)
+            lap.note = "does not exist yet"
+            viewModel.secretary.notesOverlay(.show, for: lap)
+        }
+        
         //MARK: -
         init?(for bubble: Bubble?) {
             guard let bubble else { return nil }
@@ -182,11 +239,15 @@ extension SessionList {
         //MARK: -
         private var upNextBannerHint:LocalizedStringKey {
             let kind = bubble.isTimer ? "timer" : "stopwatch"
-            let text:LocalizedStringKey = "This counter will run as a \(kind). To change run mode: swipe left on the counter > select ‘Control’."
             
-            return text
+            return "Up next this counter will run as a \(kind). To change run mode: swipe left on the counter > select ‘Control’."
         }
     }
+}
+
+#Preview {
+    SessionList.UpNextBanner(for: .init(.stopwatch, .red))
+        .environment(ViewModel.shared)
 }
 
 extension SessionList {
@@ -204,7 +265,10 @@ extension SessionList {
         }
         
         private var hintText:LocalizedStringKey? {
-            session.day?.sessionCount ?? -1 == 1 ? "Long tap counter to end." : nil
+            let hasCalendar = session.day?.bubble?.hasCalendar ?? false
+
+            return hasCalendar ? "Long tap counter to create event." : "Long tap counter to end."
+//            session.day?.sessionCount ?? -1 == 1 ? "Long tap counter to end." : nil
         }
         
         init?(_ session:Session?) {
@@ -262,7 +326,9 @@ extension SessionList {
             let id = day.persistentModelID
             
             let predicate = #Predicate<Session>{
-                $0.day?.persistentModelID == id && $0.closeDate != nil
+                $0.day?.persistentModelID == id
+                && $0.closeDate != nil
+                && !$0.markedForDeletion
             }
             
             let sort = SortDescriptor(\Session.openDate, order: .reverse)

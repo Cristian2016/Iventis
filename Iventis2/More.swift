@@ -60,6 +60,8 @@ extension More {
             } dismissAction: {
                 More.shared.showButton = false
             }
+            .environment(\.colorScheme, .dark)
+            .tint(.white)
         }
         
         init?(_ show:Bool) {
@@ -84,18 +86,17 @@ struct EmptyList:View {
                 .myFont(.body, lineLimit: nil)
                 .foregroundStyle(.secondary)
         }
-        .onOpenURL { handleOpen($0) }
     }
-    
-    private func handleOpen(_ url:URL) {
-        if url.absoluteString.contains("//more") {
-            withAnimation {
-                viewModel.secretary.moreOverlay(.show)
-            }
-        }
-    }
-    
+
     private var text:LocalizedStringKey {
-        "Swipe right from left edge, or tap plus button."
+        let isIPad = UIDevice.isIPad
+        let value = isIPad ? "along" : "from"
+
+        return "Swipe \(value) left edge, or tap plus button. [Shake device](ez://showMoreHelp) for more."
+    }
+
+    init?(show:Bool) {
+        guard show else { return nil }
+//        print("empty list init")
     }
 }

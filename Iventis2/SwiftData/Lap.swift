@@ -37,6 +37,12 @@ final class Lap {
         }
         
         self.runMode = runMode
+        
+        let bubble = runMode?.session?.day?.bubble
+        if let existingNote = bubble?.upnextLapNote {
+            note = existingNote
+            bubble?.upnextLapNote = nil
+        }
     }
 }
 

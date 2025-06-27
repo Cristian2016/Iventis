@@ -11,7 +11,9 @@
 		1F10FF392D66085800D8FFDC /* SwipeActionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F10FF382D66085800D8FFDC /* SwipeActionView.swift */; };
 		1F19DD322D830A9D008B1175 /* CalManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F19DD312D830A9D008B1175 /* CalManager.swift */; };
 		1F1E91292D8B1AA900E96559 /* Day.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F1E91282D8B1AA900E96559 /* Day.swift */; };
-		1F473B6B2DCCF97C00814857 /* SessionMoveOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F473B6A2DCCF97C00814857 /* SessionMoveOverlay.swift */; };
+		1F4138D52E195DB4004605DE /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1F4138D42E195DB4004605DE /* StoreKit.framework */; };
+		1F4138D92E199F1E004605DE /* BubbleCelZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F4138D82E199F1E004605DE /* BubbleCelZones.swift */; };
+		1F473B6B2DCCF97C00814857 /* MoveOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F473B6A2DCCF97C00814857 /* MoveOverlay.swift */; };
 		1F4C7E182D76D356002EF7AA /* XDraggableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F4C7E172D76D356002EF7AA /* XDraggableView.swift */; };
 		1F5205642DCB5C2C00DBCB0D /* DetailViewTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F5205632DCB5C2C00DBCB0D /* DetailViewTabs.swift */; };
 		1F5211C12D4CBE990060A8A8 /* magenta1.png in Resources */ = {isa = PBXBuildFile; fileRef = 1F5211B82D4CBE990060A8A8 /* magenta1.png */; };
@@ -32,6 +34,7 @@
 		1F5211D52D4CBE990060A8A8 /* byzantium1.png in Resources */ = {isa = PBXBuildFile; fileRef = 1F5211B12D4CBE990060A8A8 /* byzantium1.png */; };
 		1F5211D62D4CBE990060A8A8 /* black1.png in Resources */ = {isa = PBXBuildFile; fileRef = 1F5211B72D4CBE990060A8A8 /* black1.png */; };
 		1F5211DB2D4CC4BD0060A8A8 /* aqua1.png in Resources */ = {isa = PBXBuildFile; fileRef = 1F5211DA2D4CC4BD0060A8A8 /* aqua1.png */; };
+		1F6872BA2E1AF1F500768EEA /* AppStoreLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F6872B92E1AF1F500768EEA /* AppStoreLink.swift */; };
 		1F6B82992D65A90500E9F48C /* StartDelay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F6B82982D65A90500E9F48C /* StartDelay.swift */; };
 		1F6D0A3A2D4F3F8C00D5E5FF /* burgundy1.png in Resources */ = {isa = PBXBuildFile; fileRef = 1F6D0A392D4F3F8C00D5E5FF /* burgundy1.png */; };
 		1F6D0A3E2D4F4C1400D5E5FF /* claret1.png in Resources */ = {isa = PBXBuildFile; fileRef = 1F6D0A3D2D4F4C1400D5E5FF /* claret1.png */; };
@@ -53,10 +56,11 @@
 		1F9CE75C2DB3687C001D1FBA /* NotesGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F9CE75B2DB3687C001D1FBA /* NotesGrid.swift */; };
 		1F9CE75E2DB37D19001D1FBA /* BubbleNotesOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F9CE75D2DB37D19001D1FBA /* BubbleNotesOverlay.swift */; };
 		1F9CE7602DB3C45E001D1FBA /* LapNotesOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F9CE75F2DB3C45E001D1FBA /* LapNotesOverlay.swift */; };
-		1FA2EB452E0C65F9002CF21C /* TestView12.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FA2EB442E0C65F9002CF21C /* TestView12.swift */; };
+		1F9F21452E1E49330038111C /* AppStoreTest.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 1F9F21442E1E49330038111C /* AppStoreTest.storekit */; };
 		1FA3221A2DEDA53400BF3896 /* MoreOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FA322192DEDA53400BF3896 /* MoreOverlay.swift */; };
 		1FA4AEAF2DE9C4BC0005E414 /* CalendarToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FA4AEAE2DE9C4BC0005E414 /* CalendarToggle.swift */; };
 		1FAB654D2DA3D11A00027ED8 /* MyPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 1FAB654C2DA3D11A00027ED8 /* MyPackage */; };
+		1FACA04F2E0FB91C008BF9B5 /* NoteAndBannerOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FACA04E2E0FB91C008BF9B5 /* NoteAndBannerOverlay.swift */; };
 		1FAF01CB2D33B8BD004F8873 /* StartCounter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FAF01CA2D33B8BD004F8873 /* StartCounter.swift */; };
 		1FAFF5E02D359F0500C750D8 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1FCACD732D31401600CBC153 /* WidgetKit.framework */; };
 		1FAFF5E12D359F0500C750D8 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1FCACD752D31401600CBC153 /* SwiftUI.framework */; };
@@ -69,38 +73,26 @@
 		1FCCFBB42DF8973A00C3548C /* ControlOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FCCFBB32DF8973900C3548C /* ControlOverlay.swift */; };
 		1FD62B692D758812008A6FFD /* StartDelayCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FD62B682D758812008A6FFD /* StartDelayCell.swift */; };
 		1FDD34C02D522A9B00B1EA3C /* sky1.png in Resources */ = {isa = PBXBuildFile; fileRef = 1FDD34BF2D522A9B00B1EA3C /* sky1.png */; };
+		1FE2BE7F2E1F8223000DF833 /* StartCounter1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FE2BE7E2E1F8223000DF833 /* StartCounter1.swift */; };
 		1FE38B8A2DCF5D030003E603 /* InfoOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FE38B892DCF5D030003E603 /* InfoOverlay.swift */; };
 		1FE38B8C2DCF70460003E603 /* AutoDismissView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FE38B8B2DCF70460003E603 /* AutoDismissView.swift */; };
 		1FE45F182DCB77C200775481 /* TestView3.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FE45F172DCB77C200775481 /* TestView3.swift */; };
 		1FE5C8C42CB592C0008DAFE6 /* MyPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 1FE5C8C32CB592C0008DAFE6 /* MyPackage */; };
+		1FE736962E2451950099DE64 /* LineOne.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FE736952E2451950099DE64 /* LineOne.swift */; };
 		1FEA59992DAEADC000EB3576 /* WaveShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FEA59982DAEADC000EB3576 /* WaveShape.swift */; };
 		1FEF3B622CDE099D0042C975 /* Notes.rtf in Resources */ = {isa = PBXBuildFile; fileRef = 1FEF3B612CDE099D0042C975 /* Notes.rtf */; };
 		1FF0504B2D4E7CA100FEDF7C /* cobalt1.png in Resources */ = {isa = PBXBuildFile; fileRef = 1FF0504A2D4E7CA100FEDF7C /* cobalt1.png */; };
 		1FF0504D2D4E7D9700FEDF7C /* blue1.png in Resources */ = {isa = PBXBuildFile; fileRef = 1FF0504C2D4E7D9700FEDF7C /* blue1.png */; };
 		1FF0504F2D4E7E4A00FEDF7C /* gray1.png in Resources */ = {isa = PBXBuildFile; fileRef = 1FF0504E2D4E7E4A00FEDF7C /* gray1.png */; };
 		1FF050512D4E7F0F00FEDF7C /* cerulean1.png in Resources */ = {isa = PBXBuildFile; fileRef = 1FF050502D4E7F0F00FEDF7C /* cerulean1.png */; };
-		1FF15F7E2DFB36110007A313 /* StartDelayOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FF15F7D2DFB36110007A313 /* StartDelayOverlay.swift */; };
+		1FF15F7E2DFB36110007A313 /* DelayAndColorOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FF15F7D2DFB36110007A313 /* DelayAndColorOverlay.swift */; };
 		1FF15F802DFB45CF0007A313 /* BottomHintOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FF15F7F2DFB45CF0007A313 /* BottomHintOverlay.swift */; };
 		1FFA5C6C2D91B629009C1D84 /* CountNounText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FFA5C6B2D91B628009C1D84 /* CountNounText.swift */; };
-		1FFB96962E0BFAE3005BA0DF /* BannerRankLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FFB96952E0BFAE3005BA0DF /* BannerRankLabel.swift */; };
+		1FFB96962E0BFAE3005BA0DF /* LockScreenBannerLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FFB96952E0BFAE3005BA0DF /* LockScreenBannerLabel.swift */; };
 		1FFDB3992DF2F5E4003D09D8 /* SwiftUIView11.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FFDB3982DF2F5E3003D09D8 /* SwiftUIView11.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		1F5076BF2CB28F3E003A3DA1 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 1F5076A22CB28F3B003A3DA1 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 1F5076A92CB28F3B003A3DA1;
-			remoteInfo = Iventis2;
-		};
-		1F5076C92CB28F3E003A3DA1 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 1F5076A22CB28F3B003A3DA1 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 1F5076A92CB28F3B003A3DA1;
-			remoteInfo = Iventis2;
-		};
 		1FAFF5EC2D359F0700C750D8 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 1F5076A22CB28F3B003A3DA1 /* Project object */;
@@ -129,11 +121,13 @@
 		1F10FF382D66085800D8FFDC /* SwipeActionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeActionView.swift; sourceTree = "<group>"; };
 		1F19DD312D830A9D008B1175 /* CalManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalManager.swift; sourceTree = "<group>"; };
 		1F1E91282D8B1AA900E96559 /* Day.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Day.swift; sourceTree = "<group>"; };
-		1F473B6A2DCCF97C00814857 /* SessionMoveOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionMoveOverlay.swift; sourceTree = "<group>"; };
+		1F4138D42E195DB4004605DE /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
+		1F4138D82E199F1E004605DE /* BubbleCelZones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BubbleCelZones.swift; sourceTree = "<group>"; };
+		1F42522A2E1AB2EF003E2A1A /* BubbleWidgetExtension copy-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "BubbleWidgetExtension copy-Info.plist"; path = "/Users/cristianlapusan/Downloads/Iventis2/BubbleWidgetExtension copy-Info.plist"; sourceTree = "<absolute>"; };
+		1F42523E2E1AB8D9003E2A1A /* BubbleWidgetExtension copy2-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "BubbleWidgetExtension copy2-Info.plist"; path = "/Users/cristianlapusan/Downloads/Iventis2/BubbleWidgetExtension copy2-Info.plist"; sourceTree = "<absolute>"; };
+		1F473B6A2DCCF97C00814857 /* MoveOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoveOverlay.swift; sourceTree = "<group>"; };
 		1F4C7E172D76D356002EF7AA /* XDraggableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XDraggableView.swift; sourceTree = "<group>"; };
 		1F5076AA2CB28F3B003A3DA1 /* FlexCount.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FlexCount.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		1F5076BE2CB28F3E003A3DA1 /* Iventis2Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Iventis2Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		1F5076C82CB28F3E003A3DA1 /* Iventis2UITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Iventis2UITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1F5205632DCB5C2C00DBCB0D /* DetailViewTabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailViewTabs.swift; sourceTree = "<group>"; };
 		1F5211A92D4CBE990060A8A8 /* ultramarine1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = ultramarine1.png; sourceTree = "<group>"; };
 		1F5211AA2D4CBE990060A8A8 /* pink1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = pink1.png; sourceTree = "<group>"; };
@@ -153,6 +147,7 @@
 		1F5211BE2D4CBE990060A8A8 /* purple1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = purple1.png; sourceTree = "<group>"; };
 		1F5211BF2D4CBE990060A8A8 /* slateBlue.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = slateBlue.png; sourceTree = "<group>"; };
 		1F5211DA2D4CC4BD0060A8A8 /* aqua1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = aqua1.png; sourceTree = "<group>"; };
+		1F6872B92E1AF1F500768EEA /* AppStoreLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreLink.swift; sourceTree = "<group>"; };
 		1F6B82982D65A90500E9F48C /* StartDelay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartDelay.swift; sourceTree = "<group>"; };
 		1F6D0A392D4F3F8C00D5E5FF /* burgundy1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = burgundy1.png; sourceTree = "<group>"; };
 		1F6D0A3D2D4F4C1400D5E5FF /* claret1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = claret1.png; sourceTree = "<group>"; };
@@ -175,9 +170,10 @@
 		1F9CE75D2DB37D19001D1FBA /* BubbleNotesOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BubbleNotesOverlay.swift; sourceTree = "<group>"; };
 		1F9CE75F2DB3C45E001D1FBA /* LapNotesOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LapNotesOverlay.swift; sourceTree = "<group>"; };
 		1F9DF3312CCA81630008ED82 /* Playground.playground */ = {isa = PBXFileReference; lastKnownFileType = file.playground; path = Playground.playground; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.swift; };
-		1FA2EB442E0C65F9002CF21C /* TestView12.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TestView12.swift; path = Tests/TestView12.swift; sourceTree = "<group>"; };
+		1F9F21442E1E49330038111C /* AppStoreTest.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = AppStoreTest.storekit; sourceTree = "<group>"; };
 		1FA322192DEDA53400BF3896 /* MoreOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreOverlay.swift; sourceTree = "<group>"; };
 		1FA4AEAE2DE9C4BC0005E414 /* CalendarToggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarToggle.swift; sourceTree = "<group>"; };
+		1FACA04E2E0FB91C008BF9B5 /* NoteAndBannerOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteAndBannerOverlay.swift; sourceTree = "<group>"; };
 		1FAF01CA2D33B8BD004F8873 /* StartCounter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartCounter.swift; sourceTree = "<group>"; };
 		1FAFF5DF2D359F0500C750D8 /* BubbleWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BubbleWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		1FAFF5F32D359F5000C750D8 /* BubbleWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BubbleWidgetExtension.entitlements; sourceTree = "<group>"; };
@@ -192,19 +188,21 @@
 		1FCCFBB32DF8973900C3548C /* ControlOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlOverlay.swift; sourceTree = "<group>"; };
 		1FD62B682D758812008A6FFD /* StartDelayCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartDelayCell.swift; sourceTree = "<group>"; };
 		1FDD34BF2D522A9B00B1EA3C /* sky1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = sky1.png; sourceTree = "<group>"; };
+		1FE2BE7E2E1F8223000DF833 /* StartCounter1.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartCounter1.swift; sourceTree = SOURCE_ROOT; };
 		1FE38B892DCF5D030003E603 /* InfoOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoOverlay.swift; sourceTree = "<group>"; };
 		1FE38B8B2DCF70460003E603 /* AutoDismissView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoDismissView.swift; sourceTree = "<group>"; };
 		1FE45F172DCB77C200775481 /* TestView3.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestView3.swift; sourceTree = "<group>"; };
+		1FE736952E2451950099DE64 /* LineOne.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineOne.swift; sourceTree = "<group>"; };
 		1FEA59982DAEADC000EB3576 /* WaveShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveShape.swift; sourceTree = "<group>"; };
 		1FEF3B612CDE099D0042C975 /* Notes.rtf */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; path = Notes.rtf; sourceTree = "<group>"; };
 		1FF0504A2D4E7CA100FEDF7C /* cobalt1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = cobalt1.png; sourceTree = "<group>"; };
 		1FF0504C2D4E7D9700FEDF7C /* blue1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = blue1.png; sourceTree = "<group>"; };
 		1FF0504E2D4E7E4A00FEDF7C /* gray1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = gray1.png; sourceTree = "<group>"; };
 		1FF050502D4E7F0F00FEDF7C /* cerulean1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = cerulean1.png; sourceTree = "<group>"; };
-		1FF15F7D2DFB36110007A313 /* StartDelayOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartDelayOverlay.swift; sourceTree = "<group>"; };
+		1FF15F7D2DFB36110007A313 /* DelayAndColorOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DelayAndColorOverlay.swift; sourceTree = "<group>"; };
 		1FF15F7F2DFB45CF0007A313 /* BottomHintOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomHintOverlay.swift; sourceTree = "<group>"; };
 		1FFA5C6B2D91B628009C1D84 /* CountNounText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountNounText.swift; sourceTree = "<group>"; };
-		1FFB96952E0BFAE3005BA0DF /* BannerRankLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BannerRankLabel.swift; sourceTree = "<group>"; };
+		1FFB96952E0BFAE3005BA0DF /* LockScreenBannerLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenBannerLabel.swift; sourceTree = "<group>"; };
 		1FFDB3982DF2F5E3003D09D8 /* SwiftUIView11.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftUIView11.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -261,20 +259,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1FE5C8C42CB592C0008DAFE6 /* MyPackage in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		1F5076BB2CB28F3E003A3DA1 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		1F5076C52CB28F3E003A3DA1 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
+				1F4138D52E195DB4004605DE /* StoreKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -294,10 +279,14 @@
 		1F5076A12CB28F3B003A3DA1 = {
 			isa = PBXGroup;
 			children = (
+				1FE736952E2451950099DE64 /* LineOne.swift */,
+				1F9F21442E1E49330038111C /* AppStoreTest.storekit */,
+				1F6872B92E1AF1F500768EEA /* AppStoreLink.swift */,
+				1F4138D82E199F1E004605DE /* BubbleCelZones.swift */,
+				1FACA04E2E0FB91C008BF9B5 /* NoteAndBannerOverlay.swift */,
 				1FB793872E0D2F1900BA86BB /* CompactBubbleList.swift */,
-				1FA2EB442E0C65F9002CF21C /* TestView12.swift */,
 				1FF15F7F2DFB45CF0007A313 /* BottomHintOverlay.swift */,
-				1FF15F7D2DFB36110007A313 /* StartDelayOverlay.swift */,
+				1FF15F7D2DFB36110007A313 /* DelayAndColorOverlay.swift */,
 				1FCCFBB32DF8973900C3548C /* ControlOverlay.swift */,
 				1F779B482DF454130078B7A8 /* HintView.swift */,
 				1FFDB3982DF2F5E3003D09D8 /* SwiftUIView11.swift */,
@@ -307,7 +296,7 @@
 				1FE38B8B2DCF70460003E603 /* AutoDismissView.swift */,
 				1FE38B892DCF5D030003E603 /* InfoOverlay.swift */,
 				1FEF3B612CDE099D0042C975 /* Notes.rtf */,
-				1F473B6A2DCCF97C00814857 /* SessionMoveOverlay.swift */,
+				1F473B6A2DCCF97C00814857 /* MoveOverlay.swift */,
 				1FE45F172DCB77C200775481 /* TestView3.swift */,
 				1F5205632DCB5C2C00DBCB0D /* DetailViewTabs.swift */,
 				1F9CE75F2DB3C45E001D1FBA /* LapNotesOverlay.swift */,
@@ -342,7 +331,9 @@
 				1F9DF3312CCA81630008ED82 /* Playground.playground */,
 				1F5076AB2CB28F3B003A3DA1 /* Products */,
 				1FA322192DEDA53400BF3896 /* MoreOverlay.swift */,
-				1FFB96952E0BFAE3005BA0DF /* BannerRankLabel.swift */,
+				1FFB96952E0BFAE3005BA0DF /* LockScreenBannerLabel.swift */,
+				1F42522A2E1AB2EF003E2A1A /* BubbleWidgetExtension copy-Info.plist */,
+				1F42523E2E1AB8D9003E2A1A /* BubbleWidgetExtension copy2-Info.plist */,
 			);
 			sourceTree = "<group>";
 		};
@@ -350,8 +341,6 @@
 			isa = PBXGroup;
 			children = (
 				1F5076AA2CB28F3B003A3DA1 /* FlexCount.app */,
-				1F5076BE2CB28F3E003A3DA1 /* Iventis2Tests.xctest */,
-				1F5076C82CB28F3E003A3DA1 /* Iventis2UITests.xctest */,
 				1FAFF5DF2D359F0500C750D8 /* BubbleWidgetExtension.appex */,
 			);
 			name = Products;
@@ -399,6 +388,7 @@
 		1FAF01C92D33B88B004F8873 /* Siri Intents */ = {
 			isa = PBXGroup;
 			children = (
+				1FE2BE7E2E1F8223000DF833 /* StartCounter1.swift */,
 				1FAF01CA2D33B8BD004F8873 /* StartCounter.swift */,
 			);
 			path = "Siri Intents";
@@ -414,6 +404,7 @@
 		1FCACD722D31401600CBC153 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				1F4138D42E195DB4004605DE /* StoreKit.framework */,
 				1FCACD732D31401600CBC153 /* WidgetKit.framework */,
 				1FCACD752D31401600CBC153 /* SwiftUI.framework */,
 			);
@@ -427,8 +418,8 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 1F5076D12CB28F3E003A3DA1 /* Build configuration list for PBXNativeTarget "FlexCount" */;
 			buildPhases = (
-				1F5076A62CB28F3B003A3DA1 /* Sources */,
 				1F5076A72CB28F3B003A3DA1 /* Frameworks */,
+				1F5076A62CB28F3B003A3DA1 /* Sources */,
 				1F5076A82CB28F3B003A3DA1 /* Resources */,
 				1FCACD822D31401800CBC153 /* Embed Foundation Extensions */,
 			);
@@ -447,46 +438,6 @@
 			productName = Iventis2;
 			productReference = 1F5076AA2CB28F3B003A3DA1 /* FlexCount.app */;
 			productType = "com.apple.product-type.application";
-		};
-		1F5076BD2CB28F3E003A3DA1 /* Iventis2Tests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 1F5076D62CB28F3E003A3DA1 /* Build configuration list for PBXNativeTarget "Iventis2Tests" */;
-			buildPhases = (
-				1F5076BA2CB28F3E003A3DA1 /* Sources */,
-				1F5076BB2CB28F3E003A3DA1 /* Frameworks */,
-				1F5076BC2CB28F3E003A3DA1 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				1F5076C02CB28F3E003A3DA1 /* PBXTargetDependency */,
-			);
-			name = Iventis2Tests;
-			packageProductDependencies = (
-			);
-			productName = Iventis2Tests;
-			productReference = 1F5076BE2CB28F3E003A3DA1 /* Iventis2Tests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
-		};
-		1F5076C72CB28F3E003A3DA1 /* Iventis2UITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 1F5076D92CB28F3E003A3DA1 /* Build configuration list for PBXNativeTarget "Iventis2UITests" */;
-			buildPhases = (
-				1F5076C42CB28F3E003A3DA1 /* Sources */,
-				1F5076C52CB28F3E003A3DA1 /* Frameworks */,
-				1F5076C62CB28F3E003A3DA1 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				1F5076CA2CB28F3E003A3DA1 /* PBXTargetDependency */,
-			);
-			name = Iventis2UITests;
-			packageProductDependencies = (
-			);
-			productName = Iventis2UITests;
-			productReference = 1F5076C82CB28F3E003A3DA1 /* Iventis2UITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 		1FAFF5DE2D359F0500C750D8 /* BubbleWidgetExtension */ = {
 			isa = PBXNativeTarget;
@@ -518,19 +469,11 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1620;
+				LastSwiftUpdateCheck = 1640;
 				LastUpgradeCheck = 1630;
 				TargetAttributes = {
 					1F5076A92CB28F3B003A3DA1 = {
 						CreatedOnToolsVersion = 16.0;
-					};
-					1F5076BD2CB28F3E003A3DA1 = {
-						CreatedOnToolsVersion = 16.0;
-						TestTargetID = 1F5076A92CB28F3B003A3DA1;
-					};
-					1F5076C72CB28F3E003A3DA1 = {
-						CreatedOnToolsVersion = 16.0;
-						TestTargetID = 1F5076A92CB28F3B003A3DA1;
 					};
 					1FAFF5DE2D359F0500C750D8 = {
 						CreatedOnToolsVersion = 16.2;
@@ -555,8 +498,6 @@
 			projectRoot = "";
 			targets = (
 				1F5076A92CB28F3B003A3DA1 /* FlexCount */,
-				1F5076BD2CB28F3E003A3DA1 /* Iventis2Tests */,
-				1F5076C72CB28F3E003A3DA1 /* Iventis2UITests */,
 				1FAFF5DE2D359F0500C750D8 /* BubbleWidgetExtension */,
 			);
 		};
@@ -595,26 +536,13 @@
 				1F5211D02D4CBE990060A8A8 /* slateBlue.png in Resources */,
 				1F5211D12D4CBE990060A8A8 /* brown1.png in Resources */,
 				1F5211D42D4CBE990060A8A8 /* cayenne1.png in Resources */,
+				1F9F21452E1E49330038111C /* AppStoreTest.storekit in Resources */,
 				1F5211D52D4CBE990060A8A8 /* byzantium1.png in Resources */,
 				1F5211D62D4CBE990060A8A8 /* black1.png in Resources */,
 				1FEF3B622CDE099D0042C975 /* Notes.rtf in Resources */,
 				1F90893C2D4F9804001047E7 /* goldRust1.png in Resources */,
 				1FF0504F2D4E7E4A00FEDF7C /* gray1.png in Resources */,
 				1F9089362D4F947C001047E7 /* grayBlue1.png in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		1F5076BC2CB28F3E003A3DA1 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		1F5076C62CB28F3E003A3DA1 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -633,29 +561,32 @@
 			buildActionMask = 2147483647;
 			files = (
 				1F6B82992D65A90500E9F48C /* StartDelay.swift in Sources */,
+				1F6872BA2E1AF1F500768EEA /* AppStoreLink.swift in Sources */,
+				1FACA04F2E0FB91C008BF9B5 /* NoteAndBannerOverlay.swift in Sources */,
 				1F10FF392D66085800D8FFDC /* SwipeActionView.swift in Sources */,
 				1F5205642DCB5C2C00DBCB0D /* DetailViewTabs.swift in Sources */,
 				1F7F9F372D74AD9400FE5C52 /* StartDelayLap.swift in Sources */,
 				1F9CE75C2DB3687C001D1FBA /* NotesGrid.swift in Sources */,
 				1F9CE7602DB3C45E001D1FBA /* LapNotesOverlay.swift in Sources */,
 				1F9CE75E2DB37D19001D1FBA /* BubbleNotesOverlay.swift in Sources */,
-				1F473B6B2DCCF97C00814857 /* SessionMoveOverlay.swift in Sources */,
+				1F473B6B2DCCF97C00814857 /* MoveOverlay.swift in Sources */,
 				1F9CE75A2DB365CD001D1FBA /* BubbleNote.swift in Sources */,
 				1FA3221A2DEDA53400BF3896 /* MoreOverlay.swift in Sources */,
 				1FE38B8A2DCF5D030003E603 /* InfoOverlay.swift in Sources */,
 				1F9506EA2D63B9DA00394155 /* StartDelayButton.swift in Sources */,
 				1FBE3D5E2DEB79E800C4FF4E /* SessionMovesOverlay.swift in Sources */,
 				1F19DD322D830A9D008B1175 /* CalManager.swift in Sources */,
+				1FE736962E2451950099DE64 /* LineOne.swift in Sources */,
 				1F779B492DF454130078B7A8 /* HintView.swift in Sources */,
+				1FE2BE7F2E1F8223000DF833 /* StartCounter1.swift in Sources */,
 				1FBDC4EF2D8E836D00910B4D /* DayList.swift in Sources */,
 				1FAF01CB2D33B8BD004F8873 /* StartCounter.swift in Sources */,
 				1F86CA822DAAC424008DAD47 /* PopoverView.swift in Sources */,
 				1F1E91292D8B1AA900E96559 /* Day.swift in Sources */,
 				1F73D3932DA8ED510092B1DA /* SessionCell.swift in Sources */,
-				1FA2EB452E0C65F9002CF21C /* TestView12.swift in Sources */,
 				1FCCFBB42DF8973A00C3548C /* ControlOverlay.swift in Sources */,
 				1F83498F2DA0143B00F1E084 /* AddNoteButton.swift in Sources */,
-				1FF15F7E2DFB36110007A313 /* StartDelayOverlay.swift in Sources */,
+				1FF15F7E2DFB36110007A313 /* DelayAndColorOverlay.swift in Sources */,
 				1F82DA5A2E003F3200A390B5 /* MatchedGeoView.swift in Sources */,
 				1FFDB3992DF2F5E4003D09D8 /* SwiftUIView11.swift in Sources */,
 				1FE38B8C2DCF70460003E603 /* AutoDismissView.swift in Sources */,
@@ -664,26 +595,13 @@
 				1FEA59992DAEADC000EB3576 /* WaveShape.swift in Sources */,
 				1FA4AEAF2DE9C4BC0005E414 /* CalendarToggle.swift in Sources */,
 				1FFA5C6C2D91B629009C1D84 /* CountNounText.swift in Sources */,
-				1FFB96962E0BFAE3005BA0DF /* BannerRankLabel.swift in Sources */,
+				1FFB96962E0BFAE3005BA0DF /* LockScreenBannerLabel.swift in Sources */,
 				1FF15F802DFB45CF0007A313 /* BottomHintOverlay.swift in Sources */,
 				1F07C5EE2DE771F300B91D33 /* TestView10.swift in Sources */,
 				1F8349912DA0F9DF00F1E084 /* MatchedGeometryView.swift in Sources */,
+				1F4138D92E199F1E004605DE /* BubbleCelZones.swift in Sources */,
 				1FE45F182DCB77C200775481 /* TestView3.swift in Sources */,
 				1FB793882E0D2F1900BA86BB /* CompactBubbleList.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		1F5076BA2CB28F3E003A3DA1 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		1F5076C42CB28F3E003A3DA1 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -697,16 +615,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		1F5076C02CB28F3E003A3DA1 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 1F5076A92CB28F3B003A3DA1 /* FlexCount */;
-			targetProxy = 1F5076BF2CB28F3E003A3DA1 /* PBXContainerItemProxy */;
-		};
-		1F5076CA2CB28F3E003A3DA1 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 1F5076A92CB28F3B003A3DA1 /* FlexCount */;
-			targetProxy = 1F5076C92CB28F3E003A3DA1 /* PBXContainerItemProxy */;
-		};
 		1FAFF5ED2D359F0700C750D8 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 1FAFF5DE2D359F0500C750D8 /* BubbleWidgetExtension */;
@@ -721,15 +629,17 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Iventis2/Iventis2.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"Iventis2/Preview Content\"";
+				DEVELOPMENT_TEAM = 9Y4P937TQP;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Iventis2/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "";
+				INFOPLIST_KEY_CFBundleDisplayName = "Flex Count";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_NSSupportsLiveActivitiesFrequentUpdates = YES;
@@ -746,9 +656,10 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 5.0;
+				MARKETING_VERSION = 9.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Me.Iventis2;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
@@ -765,15 +676,17 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Iventis2/Iventis2.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"Iventis2/Preview Content\"";
+				DEVELOPMENT_TEAM = 9Y4P937TQP;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Iventis2/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "";
+				INFOPLIST_KEY_CFBundleDisplayName = "Flex Count";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_NSSupportsLiveActivitiesFrequentUpdates = YES;
@@ -790,9 +703,10 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 5.0;
+				MARKETING_VERSION = 9.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Me.Iventis2;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
@@ -921,104 +835,16 @@
 			};
 			name = Release;
 		};
-		1F5076D72CB28F3E003A3DA1 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = Me.Iventis2Tests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2,7";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Iventis2.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Iventis2";
-				XROS_DEPLOYMENT_TARGET = 2.0;
-			};
-			name = Debug;
-		};
-		1F5076D82CB28F3E003A3DA1 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = Me.Iventis2Tests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2,7";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Iventis2.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Iventis2";
-				XROS_DEPLOYMENT_TARGET = 2.0;
-			};
-			name = Release;
-		};
-		1F5076DA2CB28F3E003A3DA1 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = Me.Iventis2UITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2,7";
-				TEST_TARGET_NAME = Iventis2;
-				XROS_DEPLOYMENT_TARGET = 2.0;
-			};
-			name = Debug;
-		};
-		1F5076DB2CB28F3E003A3DA1 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEAD_CODE_STRIPPING = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = Me.Iventis2UITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = "1,2,7";
-				TEST_TARGET_NAME = Iventis2;
-				XROS_DEPLOYMENT_TARGET = 2.0;
-			};
-			name = Release;
-		};
 		1FAFF5F02D359F0700C750D8 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = BubbleWidgetExtension.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = 9Y4P937TQP;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BubbleWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = BubbleWidget;
@@ -1032,9 +858,10 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 5.0;
+				MARKETING_VERSION = 9.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Me.Iventis2.BubbleWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1049,8 +876,10 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = BubbleWidgetExtension.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = 9Y4P937TQP;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BubbleWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = BubbleWidget;
@@ -1064,9 +893,10 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 5.0;
+				MARKETING_VERSION = 9.0;
 				PRODUCT_BUNDLE_IDENTIFIER = Me.Iventis2.BubbleWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1093,24 +923,6 @@
 			buildConfigurations = (
 				1F5076D22CB28F3E003A3DA1 /* Debug */,
 				1F5076D32CB28F3E003A3DA1 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		1F5076D62CB28F3E003A3DA1 /* Build configuration list for PBXNativeTarget "Iventis2Tests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				1F5076D72CB28F3E003A3DA1 /* Debug */,
-				1F5076D82CB28F3E003A3DA1 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		1F5076D92CB28F3E003A3DA1 /* Build configuration list for PBXNativeTarget "Iventis2UITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				1F5076DA2CB28F3E003A3DA1 /* Debug */,
-				1F5076DB2CB28F3E003A3DA1 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

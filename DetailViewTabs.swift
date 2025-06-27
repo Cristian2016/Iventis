@@ -11,7 +11,7 @@ struct DetailViewTabs: View {
     @State private var selectedTab = "Content"
     @Binding var needlePosition:Int
     
-    let bubble:Bubble
+    var bubble:Bubble
     
     //MARK: -
     var body: some View {
@@ -59,6 +59,9 @@ struct DetailViewTabs: View {
                 } footer: {
                     Text("Save sessions as calendar events.")
                         .font(.body)
+                }
+                .sectionActions {
+                    
                 }
             }
             .font(.title2)

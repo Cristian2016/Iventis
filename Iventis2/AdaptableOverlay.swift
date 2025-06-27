@@ -9,6 +9,8 @@ import SwiftUI
 
 ///has two parts" Top and Bottom, which, if view rotates, become left and right
 struct AdaptableOverlay<Top:View, Bottom:View>:View {
+    @AppStorage(.Storage.useDarkPanels) private var useDarkPanels = false
+
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(ViewModel.self) private var viewModel
     
@@ -45,6 +47,7 @@ struct AdaptableOverlay<Top:View, Bottom:View>:View {
         .transition(.move(edge: transition))
         .padding(2)
         .ignoresSafeArea()
+        .environment(\.colorScheme, useDarkPanels ? .dark : .light)
     }
     
     //MARK: -
@@ -59,7 +62,7 @@ struct AdaptableOverlay<Top:View, Bottom:View>:View {
     }
     
     private var layout:AnyLayout {
-        portrait ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())
+        portrait ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout())
     }
     
     //MARK: -

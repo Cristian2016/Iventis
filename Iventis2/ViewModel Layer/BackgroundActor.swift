@@ -315,7 +315,9 @@ final actor BackgroundActor {
         
         bubble.currentClock = bubble.initialClock
         bubble.delete(.allDays)
-        
+
+        bubble.removeStartDelay()
+
         saveContext()
     }
     

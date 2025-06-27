@@ -51,6 +51,9 @@ struct TestView3<Content:View>: View {
         }
         .interceptsGestures()
         .padding(10)
+        .popover(isPresented: $showHint) {
+            PopoverView(content: .tapLongTap)
+        }
     }
     
     private let headerText:LocalizedStringKey

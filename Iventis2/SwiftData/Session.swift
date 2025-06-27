@@ -107,7 +107,9 @@ final class Session {
     var latestRunMode:RunMode? {
         guard let runModes else { return nil }
         
-        let sorted = runModes.sorted(by: { $0.created < $1.created })
+        let sorted = runModes
+            .filter { !$0.markedForDeletion }
+            .sorted(by: { $0.created < $1.created })
         
         return sorted.last
     }
@@ -143,7 +145,6 @@ extension Session {
     var hasNoLaps:Bool { lapCount == 0 }
     
     func delete(_ runMode:RunMode) {
-        runMode.markedForDeletion = true
         modelContext?.delete(runMode)
     }
     

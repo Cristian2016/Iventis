@@ -23,7 +23,7 @@ struct AdaptableOverlay1<Top:View, Bottom:View>:View {
     var body: some View {
         let portrait = self.portrait
         let width = portrait ? CGFloat(370) : .infinity
-        
+
         ScrollView {
             layout {
                 top.onTapGesture {}

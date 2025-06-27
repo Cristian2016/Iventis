@@ -19,9 +19,29 @@ struct LeftStrip: View {
             .ignoresSafeArea()
             .gesture(
                 DragGesture(minimumDistance: 1)
-                    .onEnded { _ in
+                    .onEnded { value in
+                        let translation = value.translation
+                        
+                        let xDelta = translation.width
+                        let yDelta = translation.height
+                        
+                        viewModel.secretary.transition =
+                        transition(x: xDelta, y: yDelta)
+                        
                         viewModel.secretary.palette(.show)
                     }
             )
+    }
+    
+    private func transition(x:CGFloat, y:CGFloat) -> Edge {
+        if abs(x) > abs(2 * y) {
+            return x > 0 ? .leading : .trailing
+        }
+        
+        if abs(y) > abs(2 * x) {
+            return y > 0 ? .top : .bottom
+        }
+        
+        return .leading
     }
 }

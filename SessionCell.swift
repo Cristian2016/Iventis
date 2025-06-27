@@ -9,6 +9,12 @@ import SwiftUI
 import SwiftData
 import MyPackage
 
+extension Timer {
+    static func fire(interval: TimeInterval) -> Timer.TimerPublisher {
+        Timer.TimerPublisher(interval: 4.0, runLoop: .main, mode: .common)
+    }
+}
+
 struct SessionCell: View {
     @Environment(\.needlePosition) private var needlePosition
     
@@ -87,7 +93,7 @@ struct SessionCell: View {
                     .transition(.move(edge: .top))
                 }
             }
-            .clipped() //⚠️ prevents collapsing RunModeList to be seen
+            .clipped() //⚠️ makes collapsing RunModeList invisible
             .padding(.bottom, 8)
         }
     }
@@ -319,12 +325,12 @@ extension SessionCell {
             guard show else { return nil }
         }
     }
-    
+
     struct SessionHint:View {
         @Binding var show:Bool
         
-        private let timer = Timer.TimerPublisher(interval: 4.0, runLoop: .main, mode: .common).autoconnect()
-        
+        private let timer = Timer.fire(interval: 4).autoconnect()
+
         var body: some View {
             Divider()
             Text("\(String.openSession) session. Long tap counter to \(String.closeSession).")
@@ -385,6 +391,7 @@ struct RunModeList1:View {
         }
         
         ForEach(runModes) { runMode in
+            //RunMode is filtered
             RunModeCell(runMode: runMode)
         }
     }
@@ -395,6 +402,7 @@ struct RunModeList1:View {
         let id = session.persistentModelID
         let predicate = #Predicate<RunMode> {
             $0.session?.persistentModelID == id
+            && !$0.markedForDeletion
         }
         
         let sorter = SortDescriptor(\RunMode.created, order: .reverse)

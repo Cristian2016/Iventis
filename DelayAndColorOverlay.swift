@@ -6,9 +6,11 @@
 //
 
 import SwiftUI
+import MyPackage
 
-struct StartDelayOverlay: View {
-    private let bubble:Bubble
+struct DelayAndColorOverlay: View {
+    @AppStorage(.Key.showBottomHint) private var showBottomHint = true
+    private var bubble:Bubble
     
     @Environment(ViewModel.self) private var viewModel
     
@@ -21,20 +23,31 @@ struct StartDelayOverlay: View {
     private var isPortrait:Bool {
         verticalSizeClass == .regular
     }
-    
+
+    @State private var expandText = false
+
     //MARK: -
     var body: some View {
+        let isPortrait = isPortrait
+
         AdaptableOverlay1 {
             VStack {
                 Handle()
-                CapsuleTitle(bubble: bubble)
+                CapsuleTitle(.bubble(bubble))
                 StartDelayDisplay(bubble: bubble, $chosenStartDelay)
-                
+                    .padding(.bottom, 6)
+
                 if !isPortrait {
                     Text("Drag panel down to save. Long tap display to clear.")
+                        .lineLimit(expandText ? nil : 1)
                         .foregroundStyle(.secondary)
                         .font(.body)
                         .padding(.horizontal)
+                        .onTapGesture {
+                            withAnimation {
+                                expandText.toggle()
+                            }
+                        }
                 }
             }
         } bottom: {
@@ -47,7 +60,7 @@ struct StartDelayOverlay: View {
         }
         .padding(.vertical)
     }
-    
+
     //MARK: -
     func dismiss() { viewModel.secretary.moreOverlay(.dismiss) }
     
@@ -67,44 +80,11 @@ struct StartDelayOverlay: View {
         
         self.bubble = bubble
         _chosenColor = State(initialValue: bubble.color)
+        
+        let value = Int(bubble.startDelay?.initialClock ?? 0.0)
+        _chosenStartDelay = State(initialValue: value)
+        
         self.initialColor = bubble.color
-    }
-}
-
-extension StartDelayOverlay {
-    struct CapsuleTitle: View {
-        private let bubble:Bubble
-        private let bubbleColor:Bubble.Color
-        
-        var body: some View {
-            let color = Color(bubbleColor.name)
-            let content:LocalizedStringKey = bubble.isTimer ? "\(Image.timer) \(bubble.initialClock.hms)" : "\(Image.stopwatch) Stopw"
-            
-            Text(content)
-                .font(.system(size: 35))
-                .fontWeight(.medium)
-                .foregroundStyle(bubbleColor.fontColor)
-                .padding(.init(top: 4, leading: 4, bottom: 4, trailing: 8))
-                .background(background(color))
-        }
-        
-        @ViewBuilder
-        private func background(_ color:Color) -> some View {
-            if bubbleColor == .siri {
-                Capsule()
-                    .strokeBorder(.primary, lineWidth: 2)
-            } else {
-                Capsule().fill(color)
-            }
-        }
-        
-        //MARK: -
-        init?(bubble: Bubble?) {
-            guard let bubble else { return nil }
-            
-            self.bubble = bubble
-            self.bubbleColor = bubble.color
-        }
     }
 }
 

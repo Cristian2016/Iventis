@@ -10,30 +10,31 @@ import SwiftData
 import MyPackage
 
 struct CompactBubbleList: View {
-    @State private var selectedBubble:Bubble?
     @Query private var bubbles:[Bubble]
     
     @Environment(ViewModel.self) private var viewModel
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     
+    //MARK: -
     var body: some View {
         AdaptableOverlay1 {
-            VStack {
-                Handle()
-                
-                HeaderView(content: .bannerRankBubble)
-                
-                ScrollView {
-                    LazyVGrid(columns: columns) {
-                        ForEach(bubbles) { bubble in
-                            CircleButton(for: bubble)
-                        }
-                    }
+            List {
+                ForEach(bubbles) { bubble in
+                    CircleButton(for: bubble)
                 }
-                .frame(height: 250)
-                .refreshable {
-                    viewModel.secretary.stripOverlay()
+                .listRowBackground(Color.clear)
+            }
+            .safeAreaInset(edge: .top) {
+                VStack {
+                    Handle()
+                    HeaderView(content: .bannerRankBubble)
                 }
+                .background(.overlay) //.thinMaterial
+            }
+            .listStyle(.plain)
+            .frame(maxHeight: 350)
+            .refreshable {
+                viewModel.secretary.stripOverlay()
             }
         } bottom: {
             
@@ -46,45 +47,41 @@ struct CompactBubbleList: View {
     //MARK: -
     private func CircleButton(for bubble:Bubble) -> some View {
         let color = Color(bubble.color.name)
+        let isOnLockScreen = bubble.rank == Secretary.bannerRank
         
-        return Button {
+        return HStack {
+            Circle()
+                .fill(color)
+                .frame(height: 60)
+                .overlay {
+                    if bubble.color == .siri {
+                        Circle().strokeBorder(.tertiary)
+                    }
+                }
+                .overlay {
+                    if isOnLockScreen { checkmark }
+                }
+            
+            Text(bubble.displayName)
+                .padding(4)
+                .background(.tertiary, in: .rect(cornerRadius: 4).stroke())
+                .font(.title2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .interceptsGestures()
+        .onTapGesture {
+            guard !isOnLockScreen else { return }
+            
             UserFeedback.singleHaptic(.medium)
             Task {
                 viewModel.setBannerRank(.value(bubble.rank))
                 viewModel.secretary.stripOverlay()
                 viewModel.secretary.confirmation(show: .lockScreen)
             }
-        } label: {
-            VStack {
-                Circle()
-                    .fill(color)
-                    .overlay {
-                        if bubble.color == .siri {
-                            Circle().strokeBorder(.tertiary)
-                        }
-                    }
-                    .overlay {
-                        if bubble.rank == Secretary.bannerRank {
-                            checkmark
-                        }
-                    }
-                
-                Text(bubble.displayName)
-                    .padding(4)
-                    .background {
-                        RoundedRectangle(cornerRadius: 4)
-                            .stroke(.tertiary)
-                    }
-                    .font(.title2)
-            }
         }
-        .tint(.primary)
     }
-    
-    private var columns:[GridItem] {
-        Array(repeating: GridItem(), count: isPortrait ? 4 : 6)
-    }
-    
+     
+    //MARK: -
     private var isPortrait:Bool {
         verticalSizeClass == .regular
     }
@@ -96,6 +93,7 @@ struct CompactBubbleList: View {
             .fontWeight(.bold)
     }
     
+    //MARK: -
     init?(_ show:Bool) {
         guard show else { return nil }
         

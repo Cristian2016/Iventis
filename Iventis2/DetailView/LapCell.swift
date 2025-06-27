@@ -23,35 +23,37 @@ struct LapCell: View {
     
     //MARK: -
     var body: some View {
-        VStack(alignment: .leading) {
-            HStack {
-                DurationLabel(lap: lap)
-                Spacer()
-                AddNoteHint
+        if !lap.markedForDeletion {
+            VStack(alignment: .leading) {
+                HStack {
+                    DurationLabel(lap: lap)
+                    Spacer()
+                    AddNote_FakeButton
+                }
+                TimeLabel
             }
-            TimeLabel
-        }
-        .padding(10)
-        .lineLimit(1)
-        .minimumScaleFactor(0.1)
-        .background(.listSectionBackground)
-        .overlay(alignment: .bottom) { Separator }
-        .interceptsGestures()
-        .onTapGesture { showNoteOverlay() }
-        .contextMenu { ContextMenu }
-        .overlay(alignment: .topTrailing) {
-            NoteLabel(lap.note, lap: lap)
-                .padding([.top, .trailing], 10)
-                .onTapGesture {
-                    withAnimation {
-                        showNoteDeleteHint.toggle()
+            .padding(10)
+            .lineLimit(1)
+            .minimumScaleFactor(0.1)
+            .background(.listSectionBackground)
+            .overlay(alignment: .bottom) { Separator }
+            .interceptsGestures()
+            .onTapGesture { showNoteOverlay() }
+            .contextMenu { ContextMenu }
+            .overlay(alignment: .topTrailing) {
+                NoteLabel(lap.note, lap: lap)
+                    .padding([.top, .trailing], 10)
+                    .onTapGesture {
+                        withAnimation {
+                            showNoteDeleteHint.toggle()
+                        }
                     }
-                }
-                .popover(isPresented: $showNoteDeleteHint) {
-                    NoteDeleteHint
-                }
+                    .popover(isPresented: $showNoteDeleteHint) {
+                        NoteDeleteHint
+                    }
+            }
+            .font(.title2)
         }
-        .font(.title2)
     }
     
     //MARK: -
@@ -97,11 +99,14 @@ struct LapCell: View {
     }
     
     @ViewBuilder
-    private var AddNoteHint:some View {
+    private var AddNote_FakeButton:some View {
         if !lap.hasNote && !lap.isClosed {
-            Label("Note", systemImage: "plus.circle.fill")
-                .foregroundStyle(.blue)
-                .font(.callout)
+            HStack {
+                Image(systemName: "plus.circle.fill")
+                    .foregroundStyle(.blue)
+                Text("Note")
+            }
+            .font(.callout)
         }
     }
     

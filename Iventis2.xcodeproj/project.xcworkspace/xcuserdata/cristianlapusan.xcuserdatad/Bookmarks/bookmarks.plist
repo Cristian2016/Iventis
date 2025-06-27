@@ -44,13 +44,13 @@
 					<key>EndingColumnNumber</key>
 					<string>0</string>
 					<key>EndingLineNumber</key>
-					<string>111</string>
+					<string>45</string>
 					<key>StartingColumnNumber</key>
-					<string>0</string>
+					<string>25</string>
 					<key>StartingLineNumber</key>
-					<string>110</string>
+					<string>44</string>
 					<key>Timestamp</key>
-					<string>772361843.661688</string>
+					<string>773933373.736256</string>
 				</dict>
 				<key>rebasable-url</key>
 				<dict>
@@ -59,160 +59,23 @@
 					<key>payload</key>
 					<dict>
 						<key>relative-path</key>
-						<string>Iventis2/SwiftData/Bubble.swift</string>
+						<string>Iventis2/Display.swift</string>
 					</dict>
 				</dict>
 			</dict>
 			<key>text-context</key>
 			<dict>
 				<key>focused</key>
-				<string>    }
+				<string>
 </string>
 				<key>leading</key>
-				<string>            self.startDelay = nil
-        }
-</string>
+				<string>                    }
+                }
+            //will it fix</string>
 				<key>trailing</key>
-				<string>    
-    func delete(_ kind:DayDeleteKind) {
-        switch kind {
-</string>
-			</dict>
-			<key>type</key>
-			<string>bookmark</string>
-		</dict>
-		<dict>
-			<key>destination</key>
-			<dict>
-				<key>location-parameters</key>
-				<dict>
-					<key>EndingColumnNumber</key>
-					<string>0</string>
-					<key>EndingLineNumber</key>
-					<string>894</string>
-					<key>StartingColumnNumber</key>
-					<string>0</string>
-					<key>StartingLineNumber</key>
-					<string>893</string>
-					<key>Timestamp</key>
-					<string>772363831.8448941</string>
-				</dict>
-				<key>rebasable-url</key>
-				<dict>
-					<key>base</key>
-					<string>workspace</string>
-					<key>payload</key>
-					<dict>
-						<key>relative-path</key>
-						<string>Iventis2/ViewModel Layer/ViewModel.swift</string>
-					</dict>
-				</dict>
-			</dict>
-			<key>text-context</key>
-			<dict>
-				<key>focused</key>
-				<string>        } else {
-</string>
-				<key>leading</key>
-				<string>                await actor.move(sessionID, to: targetBubbleID)
-            }
-</string>
-				<key>trailing</key>
-				<string>            let source = session.day?.bubble
-            
-            let sessionMove = SessionMove(
-</string>
-			</dict>
-			<key>title</key>
-			<string>move session</string>
-			<key>type</key>
-			<string>bookmark</string>
-		</dict>
-		<dict>
-			<key>destination</key>
-			<dict>
-				<key>location-parameters</key>
-				<dict>
-					<key>EndingColumnNumber</key>
-					<string>0</string>
-					<key>EndingLineNumber</key>
-					<string>92</string>
-					<key>StartingColumnNumber</key>
-					<string>0</string>
-					<key>StartingLineNumber</key>
-					<string>91</string>
-					<key>Timestamp</key>
-					<string>771262895.022458</string>
-				</dict>
-				<key>rebasable-url</key>
-				<dict>
-					<key>base</key>
-					<string>workspace</string>
-					<key>payload</key>
-					<dict>
-						<key>relative-path</key>
-						<string>Iventis2/ViewModel Layer/BackgroundActor.swift</string>
-					</dict>
-				</dict>
-			</dict>
-			<key>text-context</key>
-			<dict>
-				<key>focused</key>
-				<string>    func checkSessionsToMove() {
-</string>
-				<key>leading</key>
-				<string>    }
-    
-</string>
-				<key>trailing</key>
-				<string>        let descriptor = FetchDescriptor&lt;SessionMove&gt;()
-        let allSessionMoves = try? modelContext.fetch(descriptor)
+				<string>        }
         
-</string>
-			</dict>
-			<key>type</key>
-			<string>bookmark</string>
-		</dict>
-		<dict>
-			<key>destination</key>
-			<dict>
-				<key>location-parameters</key>
-				<dict>
-					<key>EndingColumnNumber</key>
-					<string>0</string>
-					<key>EndingLineNumber</key>
-					<string>899</string>
-					<key>StartingColumnNumber</key>
-					<string>0</string>
-					<key>StartingLineNumber</key>
-					<string>898</string>
-					<key>Timestamp</key>
-					<string>772363831.844988</string>
-				</dict>
-				<key>rebasable-url</key>
-				<dict>
-					<key>base</key>
-					<string>workspace</string>
-					<key>payload</key>
-					<dict>
-						<key>relative-path</key>
-						<string>Iventis2/ViewModel Layer/ViewModel.swift</string>
-					</dict>
-				</dict>
-			</dict>
-			<key>text-context</key>
-			<dict>
-				<key>focused</key>
-				<string>            )
-</string>
-				<key>leading</key>
-				<string>            let sessionMove = SessionMove(
-                .willMove, for: session, from: source, to: target
-</string>
-				<key>trailing</key>
-				<string>            session.moveStatus = .willMove
-            
-            session.modelContext?.insert(sessionMove)
+        private var background:some View {
 </string>
 			</dict>
 			<key>type</key>

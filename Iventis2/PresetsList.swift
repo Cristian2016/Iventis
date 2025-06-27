@@ -26,11 +26,11 @@ struct PresetsList: View {
                                            90, 120, -1, -1]
     
     var body: some View {
-        let isRegular = isRegular
+        let isPortrait = isPortrait
         
-        let adjustedMinutes = isRegular ? minutes : minutes1
+        let adjustedMinutes = isPortrait ? minutes : minutes1
         
-        let rowCount = isRegular ? 2 : 2
+        let rowCount = isPortrait ? 2 : 4
         let outerRange = 0..<rowCount
         let x = adjustedMinutes.count/rowCount
         let innerRange = 0..<x
@@ -68,7 +68,7 @@ struct PresetsList: View {
         }
     }
     
-    private var isRegular:Bool {
+    private var isPortrait:Bool {
         verticalSizeClass == .regular
     }
 }
@@ -95,7 +95,7 @@ struct RecentsList:View {
     
     //MARK: -
     private let rowLength = 3
-    private var rowCount:Int { verticalSizeClass == .regular ? 2 :  2 }
+    private var rowCount:Int { verticalSizeClass == .regular ? 2 :  4 }
     private var gridSize:Int { rowLength * rowCount }
     
     //MARK: -
@@ -133,7 +133,7 @@ struct RecentsList:View {
             }
             .overlay(alignment: .bottom) {
                 if recentDurations.count < 3 {
-                    Text("Long tap duration to clear.")
+                    Text("Long tap duration to delete.")
                         .foregroundStyle(.secondary)
                 }
             }

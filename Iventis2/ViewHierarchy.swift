@@ -20,9 +20,9 @@ struct ViewHierarchy: View {
         .overlay {
             TransparentOverlay(!secretary.overlays.isEmpty)
             PaletteOverlay(secretary.paletteShows)
-            BubbleNotesOverlay(secretary.notesBubble)
+            NoteAndBannerOverlay(bubble: secretary.notesBubble)
             ControlOverlay(bubble: secretary.controlOverlayBubble)
-            StartDelayOverlay(bubble: secretary.moreOverlayBubble)
+            DelayAndColorOverlay(bubble: secretary.moreOverlayBubble)
             LapNotesOverlay(secretary.notesLap)
         }
     }

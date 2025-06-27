@@ -21,13 +21,25 @@ import SwiftData
 @MainActor
 @Observable class LiveActivityManager {
     var activity:BannerActivity?
-    
+
+    ///kill and restart live activity
+    func refreshLiveActivity() async {
+        await killBanner()
+
+        delayExecution(.now() + 4) {
+            self.startLiveActivity()
+        }
+    }
+
     func startLiveActivity() {
         //make sure user allows it and bubbleRank is set
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-        
+        guard BannerActivity.activities.isEmpty else { return }
+
         let bannerBubble = UserDefaults.shared.value(forKey: "bannerRank") as? Int
-        guard let bubble = bubble(for: bannerBubble) else { return }
+        guard let bubble = bubble(for: bannerBubble) else {
+            return
+        }
         
         //set activity
         let attributes = BannerAttributes()

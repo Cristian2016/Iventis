@@ -32,31 +32,6 @@ struct SleepDisplayButton: View {
     var body: some View {
         let sleepAllowed = viewModel.secretary.sleepAllowed
         
-        Button {
-            toggleSleepAllowed()
-        } label: {
-            let title = sleepAllowed ? "Device allowed to sleep" : "Display Not Allowed to Sleep"
-            let imageName = sleepAllowed ? "sun.horizon" : "sun.horizon.fill"
-            
-            Label(title, systemImage: imageName)
-        }
-    }
-    
-    // MARK: - methods
-    private func toggleSleepAllowed() {
-        UIApplication.shared.isIdleTimerDisabled.toggle()
-        
-        let sleepAllowed = UIApplication.shared.isIdleTimerDisabled
-        viewModel.secretary.sleepAllowed = sleepAllowed ? false : true
-    }
-}
-
-struct SleepDisplayButton1: View {
-    @Environment(ViewModel.self) private var viewModel
-    
-    var body: some View {
-        let sleepAllowed = viewModel.secretary.sleepAllowed
-        
         Menu {
             //buttons
             Button {
@@ -113,6 +88,3 @@ struct SleepDisplayConfirmation:View {
     }
 }
 
-#Preview {
-    SleepDisplayButton()
-}

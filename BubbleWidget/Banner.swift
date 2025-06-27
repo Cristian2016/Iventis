@@ -15,15 +15,9 @@ struct Banner: Widget {
             LockScreenBanner(context: context)
         } dynamicIsland: { context in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) {
-                    //                    MinimalBanner(context: context)
-                }
-                DynamicIslandExpandedRegion(.trailing) {
-                    //                    MinimalBanner(context: context)
-                }
-                DynamicIslandExpandedRegion(.bottom) {
-                    //                    MinimalBanner(context: context)
-                }
+                DynamicIslandExpandedRegion(.leading) { }
+                DynamicIslandExpandedRegion(.trailing) { }
+                DynamicIslandExpandedRegion(.bottom) { }
             } compactLeading: {
             } compactTrailing: {
                 MinimalBanner(context: context)
@@ -31,8 +25,6 @@ struct Banner: Widget {
             } minimal: {
                 Text(context.state.color)
             }
-            //            .widgetURL(URL(string: "http://www.apple.com"))
-            //            .keylineTint(Color.red)
         }
     }
 }

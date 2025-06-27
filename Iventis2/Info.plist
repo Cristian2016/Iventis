@@ -4,7 +4,7 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>com.Me.Iventis2.appRefresh</string>
+		<string>com.Me.Iventis2.appRefresh1</string>
 	</array>
 	<key>CFBundleGetInfoString</key>
 	<false/>

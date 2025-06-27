@@ -81,7 +81,7 @@ extension HeaderView {
         //short version: Tap, or long press
         nonisolated(unsafe) static let palette = Content("Counter", "Choose color.")
         
-        nonisolated(unsafe) static let bannerRankBubble = Content("\(Image.lockScreen) Lock Screen", "Show counter on lock screen.")
+        nonisolated(unsafe) static let bannerRankBubble = Content("Lock Screen", "Counter visible on lock screen.")
         
         nonisolated(unsafe) static let durationPicker1 = Content("Timer Duration")
         
@@ -91,7 +91,7 @@ extension HeaderView {
         
         nonisolated(unsafe) static let editStopwatch = Content("Edit", "Convert stopwatch into timer.")
         
-        nonisolated(unsafe) static let moveSession = Content("Move Session", "to another counter.")
+        nonisolated(unsafe) static let moveSession = Content("Move Session", "..to another counter.")
         
         static func moveSessionTo(_ targetBubble:String?) -> HeaderView.Content {
             Content("Move Session", "to '\(targetBubble ?? "No Name")' counter.")

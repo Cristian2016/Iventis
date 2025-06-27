@@ -21,7 +21,7 @@ struct DurationPickerOverlay: View {
         
     //MARK: -
     var body: some View {
-        layout {
+        VStack {
             Dp //display
             WheelsStack(manager)
         }
@@ -38,19 +38,15 @@ struct DurationPickerOverlay: View {
     //MARK: -
     @ViewBuilder
     private var Dp:some View {
-        VStack {
-            StartDelayOverlay.CapsuleTitle(bubble: bubble)
-    
-            Display(manager: manager)
-                .onTapGesture {
-                    guard manager.isDurationValid else { return }
-                    dismiss()
-                }
-                .onLongPressGesture {
-                    UserFeedback.singleHaptic(.medium)
-                    manager.resetWheel()
-                }
-        }
+        Display(manager: manager)
+            .onTapGesture {
+                guard manager.isDurationValid else { return }
+                dismiss()
+            }
+            .onLongPressGesture {
+                UserFeedback.singleHaptic(.medium)
+                manager.resetWheel()
+            }
     }
     
     private var isPortrait:Bool {
@@ -280,6 +276,8 @@ extension DurationPickerOverlay {
     @Observable
     final class Manager: @unchecked Sendable {
         typealias Characters = CharacterSet
+        
+        
         var digits = [Int]() { didSet {
             updateUI()
             Task {

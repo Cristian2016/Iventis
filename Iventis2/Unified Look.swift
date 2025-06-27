@@ -12,7 +12,7 @@ import MyPackage
 //the entire app must have a unified look, ex: opacity for overlays should be the same, font should be consistent and so on
 extension Double {
     struct Opacity {
-        static let overlay = 0.15
+        static let overlay = 0.2 //0.12
         static let opaque = 1.0
     }
 }
@@ -60,7 +60,7 @@ struct Overlay: View {
     private let color:Color
     
     var body: some View {
-        RoundedRectangle(cornerRadius: 20)
+        RoundedRectangle(cornerRadius: 30)
             .fill(color)
             .standardShadow()
             .onTapGesture { }

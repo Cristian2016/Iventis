@@ -10,12 +10,16 @@ import MyPackage
 import AppIntents //1 SiriTipView visible if AppShortcutsProvider implemented
 
 struct BubbleList: View {
+    @AppStorage(.Key.appPurchase) private var appPurchase = false
+    
     @AppStorage(HideOrdinary.key) private var hide = HideOrdinary()
     
     @Environment(ViewModel.self) private var viewModel
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
     
-    @Query private var bubbles:[Bubble]
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.colorScheme) private var colorScheme
+    
+    @Query(animation: .default) private var bubbles:[Bubble]
     
     private var filteredBubbles:[Bubble] {
         if hide.ordinary {
@@ -28,20 +32,17 @@ struct BubbleList: View {
     //MARK: -
     var body: some View {
         List {
-            if bubbles.isEmpty { EmptyList() }
+//            AppStoreLink.CheckAppPurchase()
             
+            if bubbles.isEmpty { EmptyList(show: bubbles.isEmpty) }
+
             Section {//favorite bubbles
                 ForEach(filteredBubbles) { bubble in
                     let isFavorite = bubble.favoriteDate != nil
                     let background = isFavorite ? Color.background : .clear
                     
                     ZStack {
-                        NavigationLink {
-                            
-                        } label: {
-                            
-                        }
-
+                        NavigationLink { } label: { }
                         BubbleCell(bubble: bubble)
                     }
                     .listRowBackground(background)
@@ -53,7 +54,7 @@ struct BubbleList: View {
         }
         .navigationDestination(for: Bubble.self) {
             DetailView(bubble: $0)
-                .toolbar { ToolbarItem { SleepDisplayButton1() }}
+                .toolbar { ToolbarItem { SleepDisplayButton() }}
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
@@ -61,8 +62,14 @@ struct BubbleList: View {
         .overlay(alignment: .leading) { LeftStrip() }
         .toolbar {
             ToolbarItem { favButton }
-            ToolbarItem { SleepDisplayButton1() }
+            ToolbarItem { SleepDisplayButton() }
             ToolbarItem { PlusButton() }
+        }
+        .onChange(of: bubbles.count) {
+            showAppStoreLabel($1)
+        }
+        .onAppear {
+            showAppStoreLabel(bubbles.count)
         }
     }
     
@@ -71,11 +78,25 @@ struct BubbleList: View {
         verticalSizeClass == .regular && viewModel.secretary.overlays.isEmpty && bubbles.count < 4
     }
     
+    private func showAppStoreLabel(_ count:Int) {
+        let showAppStoreLabel = !appPurchase && count >= 2
+        viewModel.secretary.showAppStoreLabel = showAppStoreLabel
+    }
+    
     let cellInsets = EdgeInsets(top: 16, leading: 6, bottom: 16, trailing: 6)
     
     private var gradient: Gradient {
-        .init(colors: [.background, .listUltralight, .list])
+        colorScheme == .light ? lightGradient : darkGradient
     }
+    
+    private let lightGradient = Gradient(colors: [
+        .background, .list.mix(with: .white, by: 0.4),
+        .mint.mix(with: .white, by: 0.4)
+    ])
+    
+    private let darkGradient = Gradient(colors: [
+        .background, .list
+    ])
     
     let array:[LocalizedStringKey] = ["Tap here!", "Shake device!"]
     
@@ -100,7 +121,7 @@ struct BubbleList: View {
             ScrollView(.horizontal) {
                 HStack {
                     let filtered = bubbles.filter {
-                        $0.favoriteDate == nil
+                        $0.favoriteDate == nil && !$0.markedForDeletion
                     }
                     ForEach(filtered) {
                         BubbleCircle(bubble: $0)
@@ -120,6 +141,8 @@ struct BubbleList: View {
     
     //MARK: -
     init(_ rank:Int? = nil) {
+//        let predicate = #Predicate<Bubble> { !$0.markedForDeletion }
+        
         let sort = [
             SortDescriptor(\Bubble.favoriteDate, order: .reverse),
             SortDescriptor(\Bubble.rank, order: .reverse)

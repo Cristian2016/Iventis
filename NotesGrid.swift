@@ -71,7 +71,7 @@ struct NotesGrid:View {
         }
         .overlay(alignment: .trailing) {
             //hides the vertical lines
-            Color.overlayBackground
+            Color.overlay
                 .frame(width: 2)
         }
         .padding(.horizontal, 6)

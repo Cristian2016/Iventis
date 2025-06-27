@@ -39,6 +39,13 @@ extension String {
         
         static let tabsControl = "tabsControl"
         static let controlSelection = "controlSelection"
+        
+        static let appPurchase = "appPurchaseDate2"
+        static let optionPurchase = "optionPurchaseDate2"
+
+        static let runModeExpanded = "runModeExpanded5"
+        static let colorPaletteExpanded = "colorPaletteExpanded5"
+        static let startDelayExpanded = "startDelayExpanded5"
     }
 }
 

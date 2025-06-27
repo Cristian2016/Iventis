@@ -42,9 +42,7 @@ struct BubbleCell: View {
             .interceptsGestures() //3
             .listRowBackground(bubble.favoriteDate == nil ? Color.clear : nil)
             .onTapGesture { toggleDetailView() }
-            .onLongPressGesture {
-                viewModel.secretary.notesOverlay(.show, for: bubble)
-            }
+            .onLongPressGesture { showNotes() }
             .swipeActions(allowsFullSwipe: true) {
                 ControlButton
                 DelayButton
@@ -53,7 +51,7 @@ struct BubbleCell: View {
                 FavoriteButton
             }
             .overlay(alignment: .topTrailing) {
-                BannerRankLabel(bubble: bubble, bannerRank: bannerRank)
+                LockScreenBannerLabel(bubble: bubble, bannerRank: bannerRank)
             }
             .overlay {
                 StartDelayButton(startDelay: bubble.startDelay)
@@ -65,7 +63,7 @@ struct BubbleCell: View {
     //MARK: - Lego
     private var FavoriteButton:some View {
         let image = bubble.favoriteDate != nil ? "star.slash" : "star"
-        let color1 = bubble.favoriteDate != nil ? Color.gray : .purple
+        let color1 = bubble.favoriteDate != nil ? Color.gray : .purple2.opacity(0.6)
         
         return Button {
             viewModel.toggleFavorite(for: bubble)
@@ -133,6 +131,10 @@ struct BubbleCell: View {
     }
     
     //MARK: -
+    private func showNotes() {
+        viewModel.secretary.notesOverlay(.show, for: bubble)
+    }
+    
     private func toggleBubble() {
         UserFeedback.singleHaptic(.medium)
         viewModel.toggle(bubble) //model
@@ -149,22 +151,22 @@ struct BubbleCircle:View {
     @Environment(ViewModel.self) private var viewModel:ViewModel
     @Environment(\.scenePhase) private var phase
     
-    let bubble:Bubble
+    var bubble:Bubble
     private let color:Color
     
     private var siriCounter:Bool { bubble.color == .siri }
     
     var body: some View {
-        if siriCounter {
+        if !bubble.markedForDeletion {
             Circle()
                 .fill(color)
-                .strokeBorder(.secondary, lineWidth: 1)
-                .frame(width: 30, height: 30)
-        } else {
-            Circle()
-                .fill(color)
+                .strokeBorder(strokeColor, lineWidth: 1)
                 .frame(width: 30, height: 30)
         }
+    }
+    
+    private var strokeColor:Color {
+        siriCounter ? Color.secondary : .clear
     }
     
     init(bubble: Bubble) {

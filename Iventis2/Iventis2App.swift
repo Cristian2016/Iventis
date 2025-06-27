@@ -6,6 +6,9 @@
 //1 signalTimer. without 1.1, signal will not be posted
 //2 register a delegate so that local notifications show up when app active
 //UNUserNotificationCenterDelegate: set IventisDelegate as the delegate for UNUserNotificationCenter
+//3 the SwifUI version of register BGTaskScheduler.shared.register. Do not use the older API to register task
+//4 //e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.Me.Iventis2.appRefresh1"]
+//https://stackoverflow.com/questions/77494254/background-task-backgroundtask-doesnt-work-in-swiftui
 
 
 import SwiftUI
@@ -30,18 +33,34 @@ struct Iventis2App: App {
     private let liveActivityManager = LiveActivityManager.shared
                     
     @Environment(\.scenePhase) private var phase
-    private let viewModel = ViewModel.shared
     
+    private let viewModel = ViewModel.shared
+    private let appStore = AppStoreLink.Store()
+
+    func cleanup() {
+        let context = viewModel.container.mainContext
+
+        let objs = try? context.fetchCount(FetchDescriptor<StartDelay>())
+
+        print("objects \(objs)")
+
+        try? context.delete(model: StartDelay.self)
+        try? context.save()
+    }
+
+    //MARK: -
     var body: some Scene {
         let secretary = viewModel.secretary
         
         WindowGroup {
             ViewHierarchy()
                 .overlay {
-                    SleepDisplayConfirmation(secretary.showSleepAllowedConfirmation)
+                    SleepDisplayConfirmation(
+                        secretary.showSleepAllowedConfirmation
+                    )
                     CircleConfirmationLabel(secretary.circleConfirmationLabel)
                     CompactBubbleList(secretary.showBannerOverlay)
-                    SessionMoveOverlay(secretary.sessionMoveOverlay)
+                    MoveOverlay(secretary.sessionMoveOverlay)
 
                     MoreOverlay(More.shared.show)
                     ConfirmationActionLabel(secretary.confirmationActionLabel)
@@ -58,11 +77,16 @@ struct Iventis2App: App {
                         AddNoteButton(lap: viewModel.secretary.addNoteButton)
                     }
                 }
-                .onChange(of: phase) {
-                    handlePhaseChange($0, $1) //1.2
-                }
-                .task {
-                    await viewModel.showLatestSessionMove()
+                .onChange(of: phase) {old, new in
+                    if new == .background {
+                        scheduleBannerKill()
+                    }
+                    
+                    if new == .active {
+                        shouldStartLiveActivity()
+                    }
+                    
+                    handlePhaseChange(old, new) //1.2
                 }
                 .onAppear {
                     viewModel.signalTimer(.start) //1.1
@@ -74,7 +98,9 @@ struct Iventis2App: App {
                     liveActivityManager.task?.cancel()
                 }
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                .environment(viewModel)
+                .task {
+                    await viewModel.showLatestSessionMove()
+                }
                 .onOpenURL { url in
                     if url.absoluteString.contains("showMoreHelp") {
                         withAnimation {
@@ -84,38 +110,50 @@ struct Iventis2App: App {
                 }
         }
         .modelContainer(viewModel.container)
-//        .backgroundTask(.appRefresh(.backgroundTask)) { value in
-//            print("backgroundTask executed")
-//            Task {
-//               await LiveActivityManager.shared.killBanner()
-//            }
-//        }
+        .backgroundTask(.appRefresh(.backgroundTask)) { _ in
+            await LiveActivityManager.shared.killBanner()
+        } //1
+        .environment(viewModel)
+        .environment(appStore)
     }
     
     //MARK: -
     //app refresh task
-    private func submitBackgroundTask() {
-        let task = BGAppRefreshTaskRequest(identifier: .backgroundTask)
-        task.earliestBeginDate = .now.addingTimeInterval(60)
+    private func scheduleBannerKill() { //1
+        BGTaskScheduler.shared.cancelAllTaskRequests()
+        
+        let request = BGAppRefreshTaskRequest(identifier: .backgroundTask)
+        request.earliestBeginDate = .now.addingTimeInterval(6 * 3600)
+
+        UserDefaults.standard.set(
+            request.earliestBeginDate, forKey: "scheduleBannerKillDate"
+        )
         
         do {
-            try BGTaskScheduler.shared.submit(task)
-            print("background task submitted")
+            try BGTaskScheduler.shared.submit(request)
         } catch let error {
             print("couldn't schedule background task \(error)")
         }
     }
     
-    private func handleBackgroundTask() async {
-        UserDefaults.standard.set("pula mea de ce???", forKey: .backgroundTask)
-    }
-        
-    private var height:CGFloat {
-        let wScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
-        let topInset = wScene?.windows.first?.safeAreaInsets.top
-        return max(50, topInset ?? 50)
+    private var bannerKillDate:Date? {
+        UserDefaults.standard.value(forKey: "scheduleBannerKillDate") as? Date
     }
     
+    private var bannerKillTimes:Int {
+        UserDefaults.standard.integer(forKey: .backgroundTask + "number")
+    }
+    
+    private func increaseBannerKillTimes() async {
+        let value = bannerKillTimes + 1
+        UserDefaults.standard.set(value, forKey: .backgroundTask + "number")
+    }
+
+    private func shouldStartLiveActivity() {
+        print("banner kill times \(bannerKillTimes)")
+        liveActivityManager.startLiveActivity()
+    }
+
     private func handlePhaseChange(_ oldPhase:ScenePhase, _ newPhase:ScenePhase) {
         let entersBackground = oldPhase == .inactive && newPhase == .background
         let entersActive = newPhase == .active
@@ -136,7 +174,8 @@ struct Iventis2App: App {
 
 extension String {
     ///for background mode app refresh task
-    static let backgroundTask = "com.Me.Iventis2.appRefresh"
+    //Code=3 "(null)" UserInfo={Unrecognized Identifier} if id not in the info.plist
+    static let backgroundTask = "com.Me.Iventis2.appRefresh1"
 }
 
 class IventisDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {

@@ -14,6 +14,10 @@ struct AddNoteButton: View {
     private var bubble:Bubble
     private var lap:Lap
     
+    private var fontColor:Color {
+        bubble.color == .siri ? .primary : .white
+    }
+    
     //MARK: -
     var body: some View {
         let color = color
@@ -40,6 +44,7 @@ struct AddNoteButton: View {
             }
             .buttonStyle(.borderedProminent)
             .font(.system(size: 24))
+            .foregroundStyle(fontColor)
             .tint(color)
             .padding(4)
             .frame(height: 60)

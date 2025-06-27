@@ -9,17 +9,19 @@ import SwiftUI
 import MyPackage
 
 struct ColorPalette: View {
-    @Environment(\.verticalSizeClass) private var verticalClass
+    @Binding var selectedColor:Bubble.Color?
+    
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(ViewModel.self) private var viewModel
+    
+    private var isPortrait:Bool {
+        verticalSizeClass == .regular
+    }
 
     private let columns = 3
     private let rows = 9
     private let height = CGFloat(50)
-    
-    var kind = Kind.dark
-    
-    @Binding var selectedColor:Bubble.Color?
-    
+        
     //MARK: -
     var body: some View {
         ScrollView {
@@ -48,8 +50,9 @@ struct ColorPalette: View {
                     }
                 }
             }
+            .clipShape(.rect(cornerRadius: 14))
         }
-        .padding(.bottom, 6)
+        .clipShape(.rect(cornerRadius: 14))
         .refreshable {
             viewModel.secretary.stripOverlay()
         }
@@ -57,6 +60,8 @@ struct ColorPalette: View {
     
     //MARK: -
     private var checkmark:some View {
+        // Text(selectedColor!.displayName)
+        // .foregroundStyle(.white)
         Image.checkmark
             .foregroundStyle(selectedColor?.fontColor ?? .white)
             .font(.overlayCheckmark)

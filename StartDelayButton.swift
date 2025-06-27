@@ -12,7 +12,7 @@ import MyPackage
 struct StartDelayButton: View {
     @Environment(\.verticalSizeClass) private var sizeClass
     @Environment(ViewModel.self) private var viewModel:ViewModel
-    let bubble:Bubble
+    var bubble:Bubble
     let startDelay:StartDelay
     
     @State private var isVisible = false
@@ -74,6 +74,7 @@ struct StartDelayButton: View {
         Button {
             bubble.removeStartDelay()
             bubble.settings.allowStartDelayButtonTransition = true
+            try? bubble.modelContext?.save()
         } label: {
             Label("Cancel", systemImage: "xmark")
                 .labelStyle(.iconOnly)
@@ -140,7 +141,7 @@ struct StartDelayButton: View {
         guard
             let startDelay,
                 startDelay.updater?.display != "Not Set",
-        let bubble = startDelay.bubble else { return nil }
+            let bubble = startDelay.bubble else { return nil }
         
         self.startDelay = startDelay
         self.bubble = bubble

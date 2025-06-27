@@ -26,6 +26,8 @@ final class Bubble {
         }
     }
     
+    var upnextLapNote:String?
+    
     @Transient
     lazy var updater = Updater(bubble: self)
     
@@ -105,9 +107,21 @@ extension Bubble {
     func removeStartDelay() {
         if let startDelay {
             startDelay.updater?.end() //⚠️
-            modelContext?.delete(startDelay)
             self.startDelay = nil
+
+            let rank = rank
+
+            let predicate = #Predicate<StartDelay> {
+                $0.bubble?.rank == rank
+            }
+            try? modelContext?.delete(model: StartDelay.self, where: predicate)
+
+            //⚠️ no need to save context since context will be saved one level higher, in the parent function. this is a child function
         }
+    }
+    
+    func markAllDaysForDeletion() {
+        days?.forEach { $0.markedForDeletion = true }
     }
     
     func delete(_ kind:DayDeleteKind) {
@@ -220,10 +234,17 @@ extension Bubble {
     enum Kind:Codable, Equatable {
         case stopwatch
         case timer(TimeInterval)
+
+        var describe:String {
+            switch self {
+                case .stopwatch: "Stopwatch"
+                case .timer(let duration): "\(duration.hms) Timer"
+            }
+        }
     }
     
     enum Color:String, CaseIterable, Codable {
-        case mint, aubergine, magenta, blue, cobalt, byzantium, raspberry, black, gray, sky, green, cerulean, orange, pink, purple, claret, slateBlue, burgundy, ultramarine, cayenne, grayBlue, mocha, lightGray, brown, red, goldRust, orchid, siri
+        case mint, aubergine, magenta, blue, cobalt, byzantium, raspberry, black, gray, sky, pink, cerulean, orange, burgundy, purple, orchid, slateBlue, green, ultramarine, cayenne, grayBlue, mocha, lightGray, brown, red, goldRust, claret, siri
         
         var name:String { rawValue + "1" }
         

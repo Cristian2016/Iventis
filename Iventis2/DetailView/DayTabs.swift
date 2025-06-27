@@ -18,7 +18,7 @@ struct DayTabs: View {
     @Environment(ViewModel.self) private var viewModel
     
     @Query private var days:[Day]
-    private let bubble:Bubble
+    private var bubble:Bubble
         
     //MARK: -
     var body: some View {
@@ -73,7 +73,10 @@ struct DayTabs: View {
         self.bubble = bubble
         
         let bubbleRank = bubble.rank
-        let predicate = #Predicate<Day>{ $0.bubble?.rank == bubbleRank }
+        let predicate = #Predicate<Day>{
+            $0.bubble?.rank == bubbleRank &&
+            !$0.markedForDeletion
+        }
         
         let sort = SortDescriptor(\Day.date, order: .reverse)
         

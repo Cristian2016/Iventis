@@ -41,6 +41,7 @@ struct RunModeList: View {
         
         let predicate = #Predicate<RunMode> {
             $0.session?.persistentModelID == id
+            && !$0.markedForDeletion
         }
         
         let sort = SortDescriptor(\RunMode.created, order: .reverse)
