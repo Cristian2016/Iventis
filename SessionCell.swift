@@ -127,7 +127,7 @@ struct SessionCell: View {
         let sessionHasEvent = session.hasEvent
         let title = sessionHasEvent ? dict[3]! : isSessionOpen ? dict[5]! : dict[4]!
         let image = sessionHasEvent ? "bubble.delete" : "calendar"
-        
+
         let userAllows = CalManager.shared.userAllows
         
         //red or primary color
@@ -152,8 +152,8 @@ struct SessionCell: View {
         } label: {
             Label(title, image: image)
             
-            if session.isClosed { Text("Calendar App") }
-            
+            if session.isClosed { Text("from Calendar App") }
+
             if !sessionHasEvent {
                 if isSessionOpen {
                     let hint = hasCalendar ? dict[0]! : dict[1]!
@@ -206,10 +206,10 @@ struct SessionCell: View {
                 await viewModel.deleteSession(session: session)
             }
         } label: {
-            Label("Delete Session", systemImage: "xmark")
-            
+            Label("Delete Session", systemImage: "trash")
+
             if session.hasEvent {
-                Text("Keeps calendar event.")
+                Text("Keeps calendar event")
             }
         }
     }

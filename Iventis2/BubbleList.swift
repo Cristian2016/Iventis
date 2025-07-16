@@ -32,8 +32,6 @@ struct BubbleList: View {
     //MARK: -
     var body: some View {
         List {
-//            AppStoreLink.CheckAppPurchase()
-            
             if bubbles.isEmpty { EmptyList(show: bubbles.isEmpty) }
 
             Section {//favorite bubbles
@@ -71,13 +69,18 @@ struct BubbleList: View {
         .onAppear {
             showAppStoreLabel(bubbles.count)
         }
+        .blur(radius: bluriness)
     }
     
     //MARK: -
     private var showHint:Bool {
         verticalSizeClass == .regular && viewModel.secretary.overlays.isEmpty && bubbles.count < 4
     }
-    
+
+    private var bluriness:CGFloat {
+        viewModel.secretary.overlays.isEmpty ? 0.0 : 4.0
+    }
+
     private func showAppStoreLabel(_ count:Int) {
         let showAppStoreLabel = !appPurchase && count >= 2
         viewModel.secretary.showAppStoreLabel = showAppStoreLabel
@@ -141,8 +144,8 @@ struct BubbleList: View {
     
     //MARK: -
     init(_ rank:Int? = nil) {
-//        let predicate = #Predicate<Bubble> { !$0.markedForDeletion }
-        
+        let predicate:Predicate<Bubble>? = rank == nil ? nil : #Predicate<Bubble> { !$0.markedForDeletion && $0.rank == rank! }
+
         let sort = [
             SortDescriptor(\Bubble.favoriteDate, order: .reverse),
             SortDescriptor(\Bubble.rank, order: .reverse)

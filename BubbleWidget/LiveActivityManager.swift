@@ -22,15 +22,6 @@ import SwiftData
 @Observable class LiveActivityManager {
     var activity:BannerActivity?
 
-    ///kill and restart live activity
-    func refreshLiveActivity() async {
-        await killBanner()
-
-        delayExecution(.now() + 4) {
-            self.startLiveActivity()
-        }
-    }
-
     func startLiveActivity() {
         //make sure user allows it and bubbleRank is set
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
@@ -40,14 +31,14 @@ import SwiftData
         guard let bubble = bubble(for: bannerBubble) else {
             return
         }
-        
+
         //set activity
         let attributes = BannerAttributes()
-        
+
         //only if bubble.isRunning
         let state = bannerState(for: bubble)
         let content = BannerContent(state: state, staleDate: nil)
-        
+
         //do not allow two activities
         if BannerActivity.activities.isEmpty {
             activity = try? BannerActivity.request(
@@ -57,7 +48,22 @@ import SwiftData
             )
         }
     }
-    
+
+    ///refresh no matter the moment, just to keep banner responsive
+    func refresh(for bubble:Bubble?) {
+        guard
+            let bubble,
+            let rank = Secretary.bannerRank,
+            bubble.rank == rank  else { return }
+
+        let state = bannerState(for: bubble)
+        let content = BannerContent(state: state, staleDate: nil)
+
+        Task {
+            await self.activity?.update(content)
+        }
+    }
+
     func refresh(_ moment:BannerMoment, for bubble:Bubble?) {
         guard
             let bubble,

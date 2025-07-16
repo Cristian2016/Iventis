@@ -24,16 +24,18 @@ struct AdaptableOverlay<Top:View, Bottom:View>:View {
     
     var body: some View {
         let portrait = self.portrait
-        let width = portrait ? CGFloat(400) : .infinity
-        
+        let width = portrait ? CGFloat(370) : .infinity
+
         ScrollView {
             layout {
                 top.modifier(AdaptableOverlay3Modifier())
-                bottom.modifier(AdaptableOverlay3Modifier())
+                bottom
+                    .modifier(AdaptableOverlay3Modifier())
+                    .padding(.horizontal, 10)
             }
             .containerRelativeFrame(.vertical) //3
         }
-        .frame(maxHeight: height) //⚠️ add some height, otherwise keyboard will not go up
+        .frame(maxHeight: 500) //⚠️ add some height, otherwise keyboard will not go up
         .scrollClipDisabled()
         .frame(maxWidth: width)
         .scrollIndicators(.hidden)
@@ -41,12 +43,9 @@ struct AdaptableOverlay<Top:View, Bottom:View>:View {
             viewModel.secretary.userTappedBackground = true
             dragAction()
         }
-        .refreshable {
-            dragAction()
-        }
+        .refreshable { dragAction() }
         .transition(.move(edge: transition))
         .padding(2)
-        .ignoresSafeArea()
         .environment(\.colorScheme, useDarkPanels ? .dark : .light)
     }
     
@@ -62,7 +61,7 @@ struct AdaptableOverlay<Top:View, Bottom:View>:View {
     }
     
     private var layout:AnyLayout {
-        portrait ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout())
+        portrait ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())
     }
     
     //MARK: -

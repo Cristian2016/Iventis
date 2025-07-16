@@ -69,7 +69,7 @@ struct BottomHintOverlay: View {
          5 : "Swipe between tabs.\nTab \(Image.one): Set counter note. Drag panel down to save. Tab \(Image.two): Select a counter to display on device's lock screen. [Shake device](ez://showMoreHelp) to hide hints.",
          6 : "By default, lock screen shows the most recently used counter. Select a different counter to display instead. [Shake device](ez://showMoreHelp) to hide hints.",
          7: "Delay & Color\n\(Image.one) **Delay Counter Start** by seconds. Drag panel down to save. Long tap display to clear.\n\(Image.two) **Change Counter Color**\n[Shake device](ez://showMoreHelp) to hide hints.",
-         8: "Control\n\(Image.one) **Change Run Mode.** A counter may run as a stopwatch or timer. Switch run mode with ease.\n\(Text("Example: Select 'Timer' > Enter duration > Drag panel down to save. Up next the counter will run in timer mode with chosen duration.").foregroundStyle(.secondary))\n\(Image.two) **\(Image.bubbleDelete) Delete \(Image.reset) Reset.** Reset clears all counter activity. Delete or reset will not remove calendar events!\n[Shake device](ez://showMoreHelp) to hide hints."
+         8: "Counter Control\n\(Image.one) **Change Run Mode.** A counter may run either in stopwatch or timer mode.\n\(Text("Example: Run counter as a timer. Select 'Presets' > choose timer duration.").foregroundStyle(.secondary))\n\(Image.two) **\(Image.bubbleDelete) Delete \(Image.reset) Reset.** Reset clears counter activity. Deleting or resetting a counter will not remove calendar events!\n[Shake device](ez://showMoreHelp) to hide hints."
     ]
         
     private var hint:LocalizedStringKey? {

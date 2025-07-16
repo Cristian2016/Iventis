@@ -16,11 +16,16 @@ struct LapNotesOverlay: View {
     
     private let enteredTextLimit = 12
     @State private var enteredText = ""
-    
+
+    private var bubble:Bubble? {
+        lap.runMode?.session?.day?.bubble
+    }
+
     var body: some View {
         AdaptableOverlay1(hasTextField: true) {
             VStack {
-                Handle()  
+                Handle()
+                CapsuleTitle(.bubble(bubble))
                 Field
                     .onSubmit {
                         assignAndCreateNote()

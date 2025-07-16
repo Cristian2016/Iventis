@@ -14,6 +14,7 @@ extension Double {
     struct Opacity {
         static let overlay = 0.2 //0.12
         static let opaque = 1.0
+        static let blury = 4.0
     }
 }
 
@@ -46,6 +47,10 @@ extension CGFloat {
         static let minutesGridHeight = CGFloat(212)
         
         static let width = CGFloat(370)
+
+        static let cornerRadius = CGFloat(30)
+
+        private init() {  }
     }
     
     static let cellBorderRadius = CGFloat(20)
@@ -60,9 +65,8 @@ struct Overlay: View {
     private let color:Color
     
     var body: some View {
-        RoundedRectangle(cornerRadius: 30)
+        RoundedRectangle(cornerRadius: .Overlay.cornerRadius)
             .fill(color)
-            .standardShadow()
             .onTapGesture { }
     }
     

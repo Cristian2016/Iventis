@@ -16,7 +16,9 @@ struct DelayAndColorOverlay: View {
     
     private let initialColor:Bubble.Color
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    
+
+    @State private var expandText = false
+
     @State private var chosenStartDelay = 0
     @State private var chosenColor:Bubble.Color?
     
@@ -24,18 +26,15 @@ struct DelayAndColorOverlay: View {
         verticalSizeClass == .regular
     }
 
-    @State private var expandText = false
-
     //MARK: -
     var body: some View {
         let isPortrait = isPortrait
 
-        AdaptableOverlay1 {
+        SegmentedOverlay {
             VStack {
                 Handle()
                 CapsuleTitle(.bubble(bubble))
                 StartDelayDisplay(bubble: bubble, $chosenStartDelay)
-                    .padding(.bottom, 6)
 
                 if !isPortrait {
                     Text("Drag panel down to save. Long tap display to clear.")
@@ -51,7 +50,14 @@ struct DelayAndColorOverlay: View {
                 }
             }
         } bottom: {
-            ColorPalette(selectedColor: $chosenColor)
+            VStack {
+                Text("Counter Color")
+                    .foregroundStyle(.secondary)
+                    .font(.caption)
+
+                ColorPalette(selectedColor: $chosenColor)
+                    .clipShape(.rect(cornerRadius: 30))
+            }
         } dragAction: {
             viewModel.secretary.controlOverlay(.dismiss)
         }

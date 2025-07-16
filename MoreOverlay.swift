@@ -15,15 +15,22 @@ import MyPackage
 
 struct MoreOverlay:View {
     @Environment(ViewModel.self) private var viewModel
-    
+
     @AppStorage("appPurchaseDate") private var appDate:Date?
-    
+
     @AppStorage(.Key.showBottomHint) private var showHints = true
     @AppStorage(.Storage.showPlusButton) private var showPlusButton = true
     @AppStorage(.Storage.showLapTimes) private var showLapTimes = true
     @AppStorage(.Storage.showActiveSessionLabel) var showActiveSessionLabel = true
+
     @AppStorage(.Storage.useDarkPanels) private var useDarkPanels = false
-    
+
+    private var bannerKillTimes:Int {
+        UserDefaults.standard.value(forKey: .backgroundTask + "number") as? Int ?? 0
+    }
+
+    @State private var show = false
+
     var body: some View {
         OverlayContainer(transition: .top) {
             NavigationStack {
@@ -33,15 +40,10 @@ struct MoreOverlay:View {
                             Text("Show Hints").font(.title3)
                             Text("At the bottom of the screen.")
                         }
+                    }
 
-//                        Button {
-//                            let activityManager = LiveActivityManager.shared
-//                            Task {
-//                                await activityManager.refreshLiveActivity()
-//                            }
-//                        } label: {
-//                            Text("Live Activity")
-//                        }
+                    if show {
+                        Text("Banner kill times \(bannerKillTimes)")
                     }
 
                     Section {
@@ -50,20 +52,20 @@ struct MoreOverlay:View {
                             Text("Shows on device's lock screen")
                                 .foregroundStyle(.secondary)
                         }
-                        
+
                         VStack(alignment: .leading) {
                             Text("\(Image.active) Active session")
                             Text("Counter has one active session")
                                 .foregroundStyle(.secondary)
                         }
-                        
-                        Text("\(Image.xmark) Delete and \(Image.reset) Reset actions")
+
+                        Text("\(Image.reset) Reset counter")
 
                         Text("\(Image.displayAlwaysON) Display Auto-Lock disabled")
                     } header: {
                         Text("Symbols")
                     }
-                    
+
                     Section {
                         Toggle(isOn: $useDarkPanels) {
                             Label("Dark Panels", systemImage: "inset.filled.tophalf.rectangle.portrait")
@@ -73,16 +75,16 @@ struct MoreOverlay:View {
                             Label("Show Active Label", image: "active")
                             Text("Displayed next to the counter.")
                         }
-                        
+
                         Toggle(isOn: $showLapTimes) {
                             Label("Show Lap Start-Pause", systemImage: "clock")
                         }
-                        
+
                         Toggle(isOn: $showPlusButton) {
                             Label("Show Plus Button", systemImage: "plus")
                             Text("Or swipe from left screen edge.")
                         }
-                        
+
                     } header: {
                         Text("Appearance")
                     }
@@ -101,17 +103,17 @@ struct MoreOverlay:View {
                         textMe
                         settings
                     }
-                    
+
                     Section {
                         Button("Delete All Counters", role: .destructive) {
                             viewModel.removeAllData()
                         }
-                        
+
                         VStack(alignment: .leading) {
                             Button("Delete All Recents", role: .destructive) {
                                 viewModel.removeAllRecentDurations()
                             }
-                            
+
                             Text("Recently used timer durations.")
                         }
                     }
@@ -122,7 +124,15 @@ struct MoreOverlay:View {
                             .frame(maxHeight: .infinity, alignment: .top)
                             .padding()
                     }
-            }
+                }
+                .overlay(alignment: .top) {
+                    Color.clear
+                        .frame(height: 20)
+                        .interceptsGestures()
+                        .onTapGesture {
+                            show.toggle()
+                        }
+                }
             }
         } dragAction: {
             viewModel.secretary.moreOverlay(.dismiss)
@@ -133,7 +143,7 @@ struct MoreOverlay:View {
             }
         }
     }
-    
+
     //MARK: -
     @ViewBuilder
     private var textMe:some View {
@@ -142,7 +152,7 @@ struct MoreOverlay:View {
             Link("\(image) Text Me", destination: myemail)
         }
     }
-    
+
     @ViewBuilder
     private var watchTutorial:some View {
         if let tutorial = URL.watchTutorial {
@@ -150,7 +160,7 @@ struct MoreOverlay:View {
             Link("\(image) Watch Tutorial", destination: tutorial)
         }
     }
-    
+
     @ViewBuilder
     private var settings:some View {
         if let settings = URL(string: UIApplication.openSettingsURLString) {
@@ -158,11 +168,11 @@ struct MoreOverlay:View {
             Link("\(image) Settings", destination: settings)
         }
     }
-    
+
     init?(_ show:Bool) {
         guard show else { return nil }
     }
-    
+
     private let focusModeText:[Int:LocalizedStringKey] = [0 : """
     **Make sure silent mode is turned OFF**\nThe alarm will not sound if your device is in [silent mode](https://support.apple.com/guide/iphone/silence-iphone-iph81c7fd7d1/ios). This is not a bug—it’s an Apple restriction.
     
@@ -170,18 +180,18 @@ struct MoreOverlay:View {
     
     Apply for all focus modes, if you have more than one.  
     """,
-                                                          
-        1: "***Resetting or deleting a counter, deleting days or sessions, do not remove calendar events.***\nIf you use the app to save activities as calendar events, you can freely reset or delete counters, remove days or sessions, and so on. These actions won’t delete any events from the Calendar app. It’s a good idea to reset counters occasionally to keep things organized.",
-                                                          
-        2: "***Send events to a particular calendar automatically.***\nIf your counter has a note, and there’s a calendar in the Calendar app with the same name as that note, new events you save will automatically go into that calendar."
+
+                                                          1: "***Resetting or deleting a counter, deleting days or sessions, do not remove calendar events.***\nIf you use the app to save activities as calendar events, you can freely reset or delete counters, remove days or sessions, and so on. These actions won’t delete any events from the Calendar app. It’s a good idea to reset counters occasionally to keep things organized.",
+
+                                                          2: "***Send events to a particular calendar automatically.***\nIf your counter has a note, and there’s a calendar in the Calendar app with the same name as that note, new events you save will automatically go into that calendar."
     ]
-    
+
     private let importantTitles:[Pair] = [
         .init(number: 0, title: "Make sure alarm rings...", image: "bell.and.waves.left.and.right"),
         .init(number: 1, title: "Keep things tidy", image: "robotic.vacuum"),
         .init(number: 2, title: "Link counter to a particular calendar", image: "calendar.badge.clock")
     ]
-    
+
     struct Pair:Hashable {
         let number:Int
         let title:String

@@ -28,7 +28,9 @@ typealias BannerState = BannerAttributes.ContentState
 @main
 struct Iventis2App: App {
     @AppStorage(.Key.showBottomHint) private var showBottomHint = true
-    
+
+    private let bgManager = BGManager()
+
     @UIApplicationDelegateAdaptor var appDelegate: IventisDelegate //2
     private let liveActivityManager = LiveActivityManager.shared
                     
@@ -36,17 +38,6 @@ struct Iventis2App: App {
     
     private let viewModel = ViewModel.shared
     private let appStore = AppStoreLink.Store()
-
-    func cleanup() {
-        let context = viewModel.container.mainContext
-
-        let objs = try? context.fetchCount(FetchDescriptor<StartDelay>())
-
-        print("objects \(objs)")
-
-        try? context.delete(model: StartDelay.self)
-        try? context.save()
-    }
 
     //MARK: -
     var body: some Scene {
@@ -63,7 +54,6 @@ struct Iventis2App: App {
                     MoveOverlay(secretary.sessionMoveOverlay)
 
                     MoreOverlay(More.shared.show)
-                    ConfirmationActionLabel(secretary.confirmationActionLabel)
                 }
                 .overlay(alignment: .topLeading) {
                     More.MoreButton(More.shared.showButton)
@@ -77,16 +67,9 @@ struct Iventis2App: App {
                         AddNoteButton(lap: viewModel.secretary.addNoteButton)
                     }
                 }
-                .onChange(of: phase) {old, new in
-                    if new == .background {
-                        scheduleBannerKill()
-                    }
-                    
-                    if new == .active {
-                        shouldStartLiveActivity()
-                    }
-                    
-                    handlePhaseChange(old, new) //1.2
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .task {
+                    await viewModel.showLatestSessionMove()
                 }
                 .onAppear {
                     viewModel.signalTimer(.start) //1.1
@@ -97,9 +80,21 @@ struct Iventis2App: App {
                     viewModel.task?.cancel()
                     liveActivityManager.task?.cancel()
                 }
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                .task {
-                    await viewModel.showLatestSessionMove()
+                .onChange(of: phase) {
+                    let appHidden = $1 == .background
+                    let appVisible = $1 == .active
+
+                    if appHidden {
+                        Task {
+                            await bgManager.scheduleBannerKill()
+                        }
+                    }
+
+                    if appVisible {
+                        shouldStartLiveActivity()
+                    }
+
+                    handlePhaseChange($0, $1) //1.2
                 }
                 .onOpenURL { url in
                     if url.absoluteString.contains("showMoreHelp") {
@@ -111,30 +106,17 @@ struct Iventis2App: App {
         }
         .modelContainer(viewModel.container)
         .backgroundTask(.appRefresh(.backgroundTask)) { _ in
-            await LiveActivityManager.shared.killBanner()
+            UserDefaults.standard.set(nil, forKey: .Key.bannerKill)
+
+            //⚠️ is this right?
+            async let _ = LiveActivityManager.shared.killBanner()
+            async let _ =  increaseBannerKillTimes()
         } //1
         .environment(viewModel)
         .environment(appStore)
     }
     
     //MARK: -
-    //app refresh task
-    private func scheduleBannerKill() { //1
-        BGTaskScheduler.shared.cancelAllTaskRequests()
-        
-        let request = BGAppRefreshTaskRequest(identifier: .backgroundTask)
-        request.earliestBeginDate = .now.addingTimeInterval(6 * 3600)
-
-        UserDefaults.standard.set(
-            request.earliestBeginDate, forKey: "scheduleBannerKillDate"
-        )
-        
-        do {
-            try BGTaskScheduler.shared.submit(request)
-        } catch let error {
-            print("couldn't schedule background task \(error)")
-        }
-    }
     
     private var bannerKillDate:Date? {
         UserDefaults.standard.value(forKey: "scheduleBannerKillDate") as? Date

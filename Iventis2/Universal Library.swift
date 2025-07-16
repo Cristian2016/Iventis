@@ -46,6 +46,9 @@ extension String {
         static let runModeExpanded = "runModeExpanded5"
         static let colorPaletteExpanded = "colorPaletteExpanded5"
         static let startDelayExpanded = "startDelayExpanded5"
+
+        ///scheduledBannerKillDate
+        static let bannerKill = "scheduledBannerKillDate"
     }
 }
 

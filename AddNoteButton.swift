@@ -29,7 +29,7 @@ struct AddNoteButton: View {
                 Button {
                     addNote()
                 } label: {
-                    Label("Note", systemImage: "plus")
+                    Label("Note", systemImage: "plus.circle.fill")
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 

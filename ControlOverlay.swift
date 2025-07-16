@@ -24,7 +24,8 @@ struct ControlOverlay: View {
     
     //MARK: -
     var body: some View {
-        AdaptableOverlay1 {
+        //extraPadding horizontal 10 for ControlStack
+        SegmentedOverlay(extraPadding: true) {
             VStack {
                 Handle()
                 CapsuleTitle(.bubble(bubble))
@@ -73,7 +74,7 @@ struct ControlOverlay: View {
         @Bindable var theBubble = bubble
         
         VStack {
-            CounterStack(color) {
+            CounterStack(bubble) {
                 stopwatchAction()
             } timerAction: {
                 timerAction()
@@ -95,10 +96,6 @@ struct ControlOverlay: View {
     }
     
     //MARK: -
-    private var color:Color {
-        Color(bubble.color.name)
-    }
-    
     private var isPortrait:Bool {
         verticalSizeClass == .regular
     }
@@ -287,6 +284,7 @@ struct StartDelayDisplay:View {
             }
         }
         .myFont()
+        .padding(6)
     }
     
     private let seconds = ["5", "10", "20", "45"]
@@ -307,10 +305,12 @@ struct StartDelayDisplay:View {
 }
 
 struct CounterStack:View {
-    let color:Color
+    let bubble:Bubble
+    private let color:Color
+
     let stopwatchAction:() -> ()
     let timerAction:() -> ()
-    
+
     //MARK: -
     var body: some View {
         let fillColor = siriColor ? .clear : color
@@ -325,7 +325,7 @@ struct CounterStack:View {
             Button {
                 timerAction()
             } label: {
-                ButtonLabel(fillColor, "Timer")
+                ButtonLabel(fillColor, bubble.isTimer ? "Edit" : "Timer")
             }
         }
         .frame(height: 80)
@@ -349,8 +349,10 @@ struct CounterStack:View {
     }
     
     //MARK: -
-    init(_ color: Color, _ stopwatchAction: @escaping () -> Void, timerAction: @escaping () -> Void) {
-        self.color = color
+    init(_ bubble: Bubble, _ stopwatchAction: @escaping () -> Void, timerAction: @escaping () -> Void) {
+        self.bubble = bubble
+        self.color = Color(bubble.color.name)
+
         self.stopwatchAction = stopwatchAction
         self.timerAction = timerAction
         
@@ -602,7 +604,9 @@ extension ControlOverlay {
         
         private var emptyView:some View {
             ContentUnavailableView {
-                Text("Recent durations are shown here. Tap 'Timer' to add new duration.")
+                let name = bubble.isTimer ? "Edit" : "Timer"
+
+                Text("Recent durations are shown here. Tap '\(name)' to add new duration.")
                     .foregroundStyle(.secondary)
                     .myFont(.title3, lineLimit: 3)
             }
@@ -622,7 +626,6 @@ extension ControlOverlay {
             layout {
                 DeleteButton
                 ResetButton
-                    .disabled(bubble.state == .brandNew ? true : false)
                 
                 if !isPortait {
                     Text("Calendar events will not be removed!")
@@ -646,18 +649,18 @@ extension ControlOverlay {
                 viewModel.delete(bubble: bubble)
                 viewModel.secretary.controlOverlay(.dismiss)
             } label: {
-                ContainerRelativeShape()
-                    .fill(.red)
+                Color.red
+                    .clipShape(ContainerRelativeShape())
                     .overlay {
-                        Label("Delete", systemImage: "xmark")
+                        Label("Delete", systemImage: "trash")
                             .font(.title)
                             .fontWeight(.bold)
                             .labelStyle(AdaptableStyle())
-                            .foregroundStyle(.black)
+                            .foregroundStyle(.white)
                     }
             }
         }
-        
+
         private var ResetButton:some View {
             Button {
                 Task {
@@ -666,17 +669,20 @@ extension ControlOverlay {
                     viewModel.secretary.confirmation(show: .bubbleReset)
                 }
             } label: {
-                ContainerRelativeShape()
-                    .fill(bubble.state == .brandNew ? .cyan.opacity(0.4) : .cyan)
+                Color.cyan.mix(with: .blue, by: 0.5)
+                    .clipShape(ContainerRelativeShape())
                     .overlay {
-                        Label("Reset", systemImage: "arrow.uturn.backward")
+                        Label("Reset", systemImage: "arrow.counterclockwise")
                             .font(.title)
                             .fontWeight(.bold)
                             .labelStyle(AdaptableStyle())
+                            .foregroundStyle(.white)
                     }
             }
+            .opacity(bubble.state == .brandNew ? 0.3 : 1.0)
+            .disabled(bubble.state == .brandNew ? true : false)
         }
-        
+
         //MARK: -
         private var leftRadii:RectangleCornerRadii {
             verticalSizeClass == .regular ? .init(topLeading: 0.0, bottomLeading: 20.0, bottomTrailing: 0.0, topTrailing: 0.0) : .init(topLeading: 20.0, bottomLeading: 0.0, bottomTrailing: 0.0, topTrailing: 20.0)
@@ -691,7 +697,7 @@ extension ControlOverlay {
         }
         
         private var heigth:CGFloat {
-            verticalSizeClass == .regular ? 70 : 240
+            verticalSizeClass == .regular ? 70 : 200
         }
     }
     

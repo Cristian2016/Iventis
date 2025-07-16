@@ -77,7 +77,7 @@ extension RunModeCell {
             }
             .contextMenu {
                 Section {
-                    Button("Delete Run Mode", systemImage: "xmark", role: .destructive) {
+                    Button("Delete Run Mode", systemImage: "trash", role: .destructive) {
                         Task {
                             await viewModel.delete(runMode: runMode)
                         }

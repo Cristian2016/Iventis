@@ -11,8 +11,10 @@ struct CapsuleTitle: View {
     @State private var showPopover = false
 
     private let bubbleColor:Bubble.Color
-    private let title:String
+    @State private var title:String
     private let kind:String
+
+    private let source:Source
 
     private var bubble:Bubble?
 
@@ -47,8 +49,15 @@ struct CapsuleTitle: View {
             .popover(isPresented: $showPopover) {
                 PopoverView(content: .init(body: describe))
             }
+            .onAppear {
+                if case Source.bubble(let bubble) = source {
+                    withAnimation(.default.delay(2.0)) {
+                        title = bubble?.kind.describe ?? ""
+                    }
+                }
+            }
     }
-    
+
     @ViewBuilder
     private func background(_ color:Color) -> some View {
         if bubbleColor == .siri {
@@ -60,6 +69,8 @@ struct CapsuleTitle: View {
     }
     
     init?(_ source: Source) {
+        self.source = source
+
         switch source {
             case .bubble(let bubble):
                 guard let bubble else { return nil }
@@ -68,8 +79,9 @@ struct CapsuleTitle: View {
 
                 self.bubbleColor = bubble.color
                 self.kind = !bubble.isTimer ? "stopwatch" : "timer"
-                self.title = bubble.note ?? bubble.color.displayName
-                
+                let title = bubble.note ?? bubble.color.displayName
+                _title = State(initialValue: title)
+
             case .palette(let bubbleColor):
                 guard let bubbleColor else { return nil }
                 

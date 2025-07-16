@@ -16,6 +16,8 @@ struct ViewHierarchy: View {
         
         NavigationStack(path: $secretary.path) {
             BubbleList(secretary.bubbleListFilter)
+                .navigationTitle(Text("")) //hides text on backButton
+                .navigationBarTitleDisplayMode(.inline)
         }
         .overlay {
             TransparentOverlay(!secretary.overlays.isEmpty)

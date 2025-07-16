@@ -183,8 +183,8 @@ struct DayCell:View {
                 await viewModel.delete(day: day)
             }
         } label: {
-            Label("Delete Day", systemImage: "xmark")
-            
+            Label("Delete Day", systemImage: "trash")
+
             if day.hasEvents {
                 Text("Keeps calendar events")
                     .foregroundStyle(.secondary)

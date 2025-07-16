@@ -15,9 +15,7 @@ struct SegmentedOverlay<Top:View, Bottom:View>:View {
     @Environment(ViewModel.self) private var viewModel
     
     @Environment(\.colorScheme) private var colorScheme
-    
-    private var hasTextField:Bool
-    
+
     private let kind:Kind
     
     var body: some View {
@@ -40,10 +38,12 @@ struct SegmentedOverlay<Top:View, Bottom:View>:View {
                     .background {
                         ContainerRelativeShape()
                             .fill(.overlay)
+                            .standardShadow()
                     }
+                    .padding(.horizontal, extraPadding ? 10 : 0)
             }
             .containerRelativeFrame(.vertical) //3
-        }
+         }
         .frame(maxHeight: 500)
         .scrollClipDisabled()
         .frame(maxWidth: width)
@@ -60,6 +60,7 @@ struct SegmentedOverlay<Top:View, Bottom:View>:View {
     
     //MARK: -
     private var transition: Edge
+    private var extraPadding:Bool
     private let top:Top
     private let bottom:Bottom
     private var dragAction:() -> ()
@@ -74,14 +75,15 @@ struct SegmentedOverlay<Top:View, Bottom:View>:View {
     }
     
     //MARK: -
-    init(hasTextField:Bool = false, transition: Edge = .leading,
+    init(transition: Edge = .leading,
          _ kind:Kind = .palette,
+         extraPadding:Bool = false,
          @ViewBuilder top: () -> Top,
          @ViewBuilder bottom: () -> Bottom,
          dragAction: @escaping () -> ()) {
         
-        self.hasTextField = hasTextField
         self.transition = transition
+        self.extraPadding = extraPadding
         self.top = top()
         self.bottom = bottom()
         self.dragAction = dragAction

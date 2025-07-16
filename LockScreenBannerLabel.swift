@@ -37,13 +37,18 @@ struct LockScreenBannerLabel: View {
             }
             .onLongPressGesture {
                 UserFeedback.singleHaptic(.medium)
-                if Secretary.bannerRank != bubble.rank {
+                
+                guard bubbleHasBanner else {
                     viewModel.setBannerRank(.value(bubble.rank))
-                } else {
-                    //show overlay
-                    viewModel.secretary.bannerRankBubble(.show)
+                    return
                 }
+                
+                viewModel.secretary.bannerRankBubble(.show)
             }
+    }
+    
+    private var bubbleHasBanner:Bool {
+        Secretary.bannerRank == bubble.rank
     }
     
     private var isPortrait:Bool {

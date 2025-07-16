@@ -52,7 +52,7 @@ struct ColorPalette: View {
             }
             .clipShape(.rect(cornerRadius: 14))
         }
-        .clipShape(.rect(cornerRadius: 14))
+        .clipShape(ContainerRelativeShape())
         .refreshable {
             viewModel.secretary.stripOverlay()
         }

@@ -70,9 +70,7 @@ struct LapCell: View {
             Button {
                 showNoteOverlay()
             } label: {
-                let text = lap.hasNote ? "Replace Note" : "Note"
-                
-                Label(text, systemImage: "plus")
+                Label("Note", systemImage: "plus.circle.fill")
             }
             
             Divider()
@@ -82,7 +80,7 @@ struct LapCell: View {
                     await viewModel.delete(lap: lap)
                 }
             } label: {
-                Label("Delete Lap", systemImage: "xmark")
+                Label("Delete Lap", systemImage: "trash")
             }
         } header: {
             Text("Lap")

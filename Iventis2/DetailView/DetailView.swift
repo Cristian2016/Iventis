@@ -45,11 +45,16 @@ struct DetailView: View {
                     showSessionCellHint = false
                 }
             }
+            .blur(radius: bluriness)
         } else {
             MaxBubbleCell(bubble: bubble)
         }
     }
-    
+
+    private var bluriness:CGFloat {
+        viewModel.secretary.overlays.isEmpty ? 0.0 : 4.0
+    }
+
     //MARK: -
     private var DetailBubbleCell:some View {
         BubbleCell(bubble: bubble)

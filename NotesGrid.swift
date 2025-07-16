@@ -50,7 +50,7 @@ struct NotesGrid:View {
                     NoteLabel(note)
                         .font(.title)
                         .onTapGesture {
-                            viewModel.setNote(note, for: notable)
+                            viewModel.userTappedNote(note, for: notable)
                             dismiss()
                         }
                         .onLongPressGesture {

@@ -466,7 +466,7 @@ final class ViewModel:Sendable {
         try? context.save()
     }
     
-    func setNote(_ note:String, for notable:Notable) {
+    func userTappedNote(_ note:String, for notable:Notable) {
         UserFeedback.singleHaptic(.medium)
         
         let context = container.mainContext
@@ -494,7 +494,7 @@ final class ViewModel:Sendable {
             
         } else if let lap = notable as? Lap {
             let fakeLap = lap.note == "does not exist yet"
-            
+
             if !fakeLap {
                 lap.note = note
             } else {
@@ -518,10 +518,14 @@ final class ViewModel:Sendable {
             }
             
             let sessionID = lap.runMode?.session?.persistentModelID
-            
+
+            let hasCalendar = lap.runMode?.session?.day?.bubble?.hasCalendar ?? false
+
             //crash if it updates calendar event for a fake lap
-            if !fakeLap {
-                updateEvent(.notesAndTitle, for: sessionID)
+            if !fakeLap && hasCalendar {
+                delayExecution(.now() + 2) {
+                    self.updateEvent(.notesAndTitle, for: sessionID)
+                }
             }
         }
                 
@@ -1279,9 +1283,6 @@ extension ViewModel {
         guard let sessionID else { return }
         
         Task.detached {
-            //⚠️ wait a little
-            try? await Task.sleep(nanoseconds: 2 * 500_000_000)
-            
             let permited = await self.calManager.requestUserPermission()
             
             if permited {

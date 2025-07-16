@@ -15,7 +15,7 @@ import SwiftData
 import MyPackage
 
 extension Image {
-    static let bubbleDelete = Image("bubble.delete")
+    static let bubbleDelete = Image(systemName: "trash")
 }
 
 @Observable @MainActor
@@ -126,7 +126,8 @@ final class Secretary: @unchecked Sendable {
         switch toggle {
             case .show:
                 controlOverlayBubble = bubble
-                
+                bubbleListFilter = bubble?.rank
+
                 if path.isEmpty {
                     withAnimation {
                         bubbleListFilter = bubble?.rank
@@ -141,6 +142,7 @@ final class Secretary: @unchecked Sendable {
                           }
                          ))
             default:
+                bubbleListFilter = nil
                 stripOverlay()
         }
     }
@@ -251,9 +253,7 @@ final class Secretary: @unchecked Sendable {
             circleConfirmationLabel = content
         }
     }
-    
-    var confirmationActionLabel:ConfirmationActionLabel.Content?
-    
+        
     private(set) var addNoteButton:Lap?
     
     func addNoteButton(_ toggle:Toggle, lap:Lap?, animation:Animation? = .default) {

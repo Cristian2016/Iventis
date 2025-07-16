@@ -237,8 +237,8 @@ extension Bubble {
 
         var describe:String {
             switch self {
-                case .stopwatch: "Stopwatch"
-                case .timer(let duration): "\(duration.hms) Timer"
+                case .stopwatch: "Stopw"
+                case .timer(let duration): "\(duration.hms)"
             }
         }
     }

@@ -21,40 +21,6 @@ extension String {
     static let openSession = "Active"
 }
 
-extension String {
-    func commonItems(with string2:String) -> Set<String> {
-        let splits1 = Set(self.split(separator: " ").map({ $0.lowercased() }))
-        let splits2 = Set(string2.split(separator: " ").map({ $0.lowercased() }))
-        
-        let commonItems = splits1.intersection(splits2)
-        
-        return commonItems
-    }
-    
-    static let appGroupName = "group.com.Iventis2"
-    
-    static let appGroup = "group.com.9Y4P937TQP.Iventis"
-    static let cloudKitContainerIdentifier = "iCloud.com.Iventis1"
-    
-    ///AppStorage keys
-    struct Storage {
-        static let firstEverBubbleCreated = "firstEverBubbleCreated13"
-        
-        static let showActiveSessionLabel = "showActiveSessionLabel"
-        
-        static let showLapTimes = "showLapTimes1"
-        static let shortStartDate = "shortSessionStartDate1"
-        static let showDebugger = "showDebugger1"
-        
-        static let showPlusButton = "showPlusButton"
-        
-        static let showSessionStartDate = "showSessionDate1"
-        static let showSessionEndDate = "showSessionEndDate"
-        
-        static let useDarkPanels = "useDarkPanels"
-    }
-}
-
 extension Int {
     var string:String {
         String(self)
@@ -97,10 +63,6 @@ struct StrokeBorder:ViewModifier {
 }
 
 typealias Device = UIDevice
-
-extension UserDefaults {
-    nonisolated(unsafe) static let shared = UserDefaults(suiteName: .appGroupName)!
-}
 
 extension Double {
     ///ex: 8:16:32 no hundredths. all is rounded up. BubbleCell.components
@@ -550,7 +512,7 @@ public extension Image {
     static let timer = Image(systemName: "timer")
     static let stopwatch = Image(systemName: "stopwatch")
     static let more = Image(systemName: "ellipsis.circle.fill")
-    static let reset = Image(systemName: "arrow.uturn.backward")
+    static let reset = Image(systemName: "arrow.counterclockwise")
     static let xmark = Image(systemName: "xmark")
     static let lightbulb = Image(systemName: "lightbulb.fill")
     

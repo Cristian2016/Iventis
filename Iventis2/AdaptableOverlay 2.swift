@@ -30,7 +30,7 @@ struct AdaptableOverlay1<Top:View, Bottom:View>:View {
                 bottom.onTapGesture {}
             }
             .padding(10)
-            .background(.overlay, in: .rect(cornerRadius: 30))
+            .background(.overlay, in: .rect(cornerRadius: .Overlay.cornerRadius))
             .containerRelativeFrame(.vertical) //3
         }
         .frame(maxHeight: 500)
