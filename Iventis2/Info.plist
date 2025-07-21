@@ -38,8 +38,6 @@
 	</array>
 	<key>NSAppTransportSecurity</key>
 	<dict/>
-	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Save sessions as Calendar App events.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

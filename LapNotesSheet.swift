@@ -7,8 +7,9 @@
 
 import SwiftUI
 import SwiftData
+import MyPackage
 
-struct LapNotesOverlay: View {
+struct LapNotesSheet: View {
     @Environment(ViewModel.self) private var viewModel
     
     private var lap:Lap
@@ -17,49 +18,56 @@ struct LapNotesOverlay: View {
     private let enteredTextLimit = 12
     @State private var enteredText = ""
 
+    @State private var show = false
+
     private var bubble:Bubble? {
         lap.runMode?.session?.day?.bubble
     }
 
     var body: some View {
-        AdaptableOverlay1(hasTextField: true) {
-            VStack {
-                Handle()
-                CapsuleTitle(.bubble(bubble))
-                Field
-                    .onSubmit {
-                        assignAndCreateNote()
-                        viewModel.secretary.notesOverlay(.dismiss) //dismiss
+        VStack {
+            CapsuleTitle(.bubble(bubble))
+
+            List {
+                VStack {
+                    Field
+
+                    SaveClearButtons(show: $show) {
+                        save()
+                    } clearAction: {
+                        clear()
                     }
-                
-                NotesGrid(lap, allNotes, $enteredText)
+                    .padding(.top, 10)
+                }
+                .onSubmit { save() }
+
+                Section {
+                    NotesGrid(lap, allNotes, $enteredText)
+                } header: {
+                    Text("Notes")
+                } footer: {
+                    Text("Long tap note to delete.")
+                }
             }
-            .frame(maxHeight: 350)
-        } bottom: {
-            
-        } dragAction: {
-            viewModel.secretary.notesOverlay(.dismiss) //dismiss
         }
-        .onDisappear {
-            if viewModel.secretary.userTappedBackground {
-                viewModel.secretary.userTappedBackground.toggle()
-                return
+        .presentationDragIndicator(.visible)
+        .presentationDetents([.fraction(0.62), .fraction(1.0)]) //0.61
+        .presentationBackground(.ultraThinMaterial)
+        .padding(.top)
+        .ignoresSafeArea()
+        .onChange(of: enteredText) {_, newValue in
+            withAnimation {
+                show = !newValue.isEmpty
             }
-            
-            assignAndCreateNote()
         }
-        .padding(.vertical)
     }
-    
+
     //MARK: -
     private var Field:some View {
         TextField("Lap Note", text: $enteredText)
             .multilineTextAlignment(.center)
             .textInputAutocapitalization(.words)
-            .padding(10)
             .font(.title)
-            .background(.regularMaterial, in: .rect(cornerRadius: 10))
-            .overlay(.quaternary, in: .rect(cornerRadius: 10).stroke())
             .overlay(alignment: .trailingFirstTextBaseline) {
                 CharactersCounterLabel
             }
@@ -81,10 +89,21 @@ struct LapNotesOverlay: View {
     }
     
     //MARK: -
-    private func assignAndCreateNote() {
+    private func save() {
+        UserFeedback.singleHaptic(.soft)
+        guard !enteredText.isEmpty else {
+            return
+        }
+
         viewModel.assignAndCreateNote(enteredText: &enteredText, to: lap)
+        viewModel.secretary.notesOverlay(.dismiss) //dismiss
     }
-    
+
+    func clear() {
+        UserFeedback.singleHaptic(.soft)
+        enteredText = ""
+    }
+
     private var sortedNotes:[LapNote] {
         let bubble = lap.runMode?.session?.day?.bubble
         

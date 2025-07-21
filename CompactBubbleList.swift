@@ -25,11 +25,8 @@ struct CompactBubbleList: View {
                 .listRowBackground(Color.clear)
             }
             .safeAreaInset(edge: .top) {
-                VStack {
-                    Handle()
-                    HeaderView(content: .bannerRankBubble)
-                }
-                .background(.overlay) //.thinMaterial
+                HeaderView(content: .bannerRankBubble)
+                    .background(.overlay) //.thinMaterial
             }
             .listStyle(.plain)
             .frame(maxHeight: 350)

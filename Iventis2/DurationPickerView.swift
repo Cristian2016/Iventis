@@ -8,51 +8,55 @@
 import SwiftUI
 import MyPackage
 
-struct DurationPickerOverlay: View {
+struct DurationPickerView: View {
     @Environment(ViewModel.self) private var viewModel
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    
+
+    @AppStorage(.Key.showInfo) private var showInfo = true
+
     private let reason:Manager.Reason
     private let bubbleColor:Bubble.Color
     
     private var bubble:Bubble? //edit or change to timer
     
     private let manager:Manager
-        
+
     //MARK: -
     var body: some View {
         VStack {
-            Dp //display
+            Display(manager: manager)
+                .frame(maxWidth: .infinity)
+                .interceptsGestures()
+                .padding(.bottom)
+                .onTapGesture {
+                    guard manager.isDurationValid else { return }
+                    action()
+                    dismiss()
+                }
+                .onLongPressGesture {
+                    UserFeedback.singleHaptic(.medium)
+                    manager.resetWheel()
+                }
+
             WheelsStack(manager)
+
+            if showInfo {
+                Text("Tap duration to save, or long tap to clear.")
+                    .foregroundStyle(.secondary)
+                    .font(.body)
+                    .lineLimit(3)
+            }
         }
-        .onDisappear {
-            //prevents action to trigger if user taps background
-            if viewModel.secretary.userTappedBackground {
-                viewModel.secretary.userTappedBackground.toggle()
-                return
-            }
-            action()
-        }
+        .padding()
+        .presentationCompactAdaptation(.popover)
+        .background()
+        .environment(\.colorScheme, .dark)
     }
-    
-    //MARK: -
-    @ViewBuilder
-    private var Dp:some View {
-        Display(manager: manager)
-            .onTapGesture {
-                guard manager.isDurationValid else { return }
-                dismiss()
-            }
-            .onLongPressGesture {
-                UserFeedback.singleHaptic(.medium)
-                manager.resetWheel()
-            }
-    }
-    
+
     private var isPortrait:Bool {
         verticalSizeClass == .regular
     }
-    
+
     private var layout:AnyLayout {
         isPortrait ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())
     }
@@ -112,7 +116,7 @@ struct DurationPickerOverlay: View {
     }
 }
 
-extension DurationPickerOverlay {
+extension DurationPickerView {
     enum Situation {
         case palette //no initial duration
         case control //initial duration
@@ -120,7 +124,7 @@ extension DurationPickerOverlay {
     
     struct Display: View {
         @Environment(\.verticalSizeClass) private var verticalSizeClass
-        var manager:DurationPickerOverlay.Manager
+        var manager:DurationPickerView.Manager
         
         @State private var show = true
         
@@ -132,21 +136,14 @@ extension DurationPickerOverlay {
                 }) == 0 {
                     Text("Duration")
                 } else {
-                    durationLabel
+                    HStack {
+                        SmallCheckmark(manager: manager)
+                        Text(manager.display)
+                    }
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: 60)
-            .interceptsGestures()
-            .font(.overlayTitle)
-            .minimumScaleFactor(0.1)
-        }
-        
-        // MARK: - Lego
-        private var durationLabel:some View {
-            HStack {
-                Text(manager.display)
-                SmallCheckmark(manager: manager)
-            }
+            .font(.largeTitle)
+            .fontWeight(.bold)
         }
     }
     
@@ -243,36 +240,65 @@ extension DurationPickerOverlay {
     }
 }
 
-extension DurationPickerOverlay {
+struct RoundCheckmark:View {
+    var body: some View {
+        Label("Tap to save", systemImage: "checkmark.circle.fill")
+            .labelStyle(.iconOnly)
+            .font(.largeTitle)
+            .foregroundStyle(.green)
+            .allowsHitTesting(false)
+    }
+}
+
+struct RoundXmark:View {
+    let action:() -> ()
+
+    var body: some View {
+        Button {
+            action()
+        } label: {
+            Label("Clear", systemImage: "xmark.circle.fill")
+        }
+        .labelStyle(.iconOnly)
+        .font(.largeTitle)
+        .tint(.red)
+    }
+}
+
+extension DurationPickerView {
     struct SmallCheckmark: View {
         let manager:Manager
         
         var body: some View {
             if manager.isDurationValid {
-                Label("Drag down to save", systemImage: "checkmark.circle.fill")
+                Label("Tap to save", systemImage: "checkmark.circle.fill")
                     .labelStyle(.iconOnly)
-                    .font(.system(size: 30))
+                    .font(.largeTitle)
                     .foregroundStyle(.green)
             }
         }
     }
-    
-    struct HintText:View {
+
+    struct CancelLabel:View {
         let manager:Manager
-        
+
         var body: some View {
-            if manager.digits.count == 6 || manager.digits == [4, 8] {
-                Text("Pull down to save, or tap displayed duration. Swipe horizontally to clear, or long tap \(Image(systemName: "delete.left")) delete button.")
-                    .font(.overlaySubTitle)
-                    .foregroundStyle(.secondary)
-                    .padding()
+            if manager.isDurationValid {
+                Label("Tap to clear display", systemImage: "xmark.circle.fill")
+                    .labelStyle(.iconOnly)
+                    .font(.largeTitle)
+                    .foregroundStyle(.red)
+                    .onTapGesture {
+                        UserFeedback.singleHaptic(.medium)
+                        manager.resetWheel()
+                    }
             }
         }
     }
 }
 
 
-extension DurationPickerOverlay {
+extension DurationPickerView {
     @Observable
     final class Manager: @unchecked Sendable {
         typealias Characters = CharacterSet
@@ -522,7 +548,7 @@ extension DurationPickerOverlay {
     }
 }
 
-extension DurationPickerOverlay.Manager {
+extension DurationPickerView.Manager {
     enum Operation {
         case add
         case remove

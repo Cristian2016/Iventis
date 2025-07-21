@@ -85,8 +85,6 @@ extension PopoverView {
         
         nonisolated(unsafe) static let palette = Content(body: "A counter runs either in stopwatch or timer mode. To change run mode: swipe left on the counter > Select 'Control'.")
         
-        nonisolated(unsafe) static let durationPicker = Content(body: "Long tap duration to delete. Drag panel down to save.")
-        
         nonisolated(unsafe) static let activeSession = Content(title: "\(String.openSession) Session", body: "\(String.openSession) sessions record user activity. To \(String.closeSession) a session, long tap the counter.")
         
         nonisolated(unsafe) static let stopwatchRunMode = Content(title: "Stopwatch Mode", body: "Long tap to delete.")
@@ -99,9 +97,9 @@ extension PopoverView {
         
         nonisolated(unsafe) static let calendarToggleOFF = Content(title: "Auto-Cal OFF", body: "Auto-save for calendar event creation is disabled. To manually create calendar events, long tap a session.")
         
-        nonisolated(unsafe) static let runModeChange = Content(body: "To change a counter's run mode: swipe left on the counter > select 'Control'. \(Text("Available options: 'Stopwatch', 'Timer' 'Presets' and 'Recents'.").foregroundStyle(.secondary))")
+        nonisolated(unsafe) static let runModeChange = Content(body: "To change run mode: swipe left on the counter > select 'Control'. \(Text("Select 'Stopwatch' to run the counter as a stopwatch. 'Timer' 'Presets', 'Recents' run the counter as a timer.").foregroundStyle(.secondary))")
 
-        nonisolated(unsafe) static let tapLongTap = Content(title: "Taps and Long Taps", body: "Long tap counter to end an active session. If Auto-Cal is ON, the ended session will be saved as a calendar event. Long tap sessions, run modes, and laps for more options.")
+        nonisolated(unsafe) static let tapLongTap = Content(title: "Active and Ended Sessions", body: "A counter may have one active session. Long tap counter to end an active session. If Auto-Cal is ON, the ended session will be saved as a calendar event.")
 
         static func lapNoteHint(for note:String?) -> Content {
             Content(body: "**'\(note ?? "this note")'** will be the note of the first lap when the counter starts. Long tap note to delete.")

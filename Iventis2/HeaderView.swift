@@ -7,18 +7,6 @@
 
 import SwiftUI
 
-struct Handle:View {
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
-    
-    var body: some View {
-        if verticalSizeClass == .regular {
-            Capsule()
-                .fill(.tertiary)
-                .frame(width: 40, height: 6)
-        }
-    }
-}
-
 struct HeaderView: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize

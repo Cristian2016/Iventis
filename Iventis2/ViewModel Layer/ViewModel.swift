@@ -17,19 +17,8 @@ import SwiftUI
 
 @Observable @MainActor
 final class ViewModel:Sendable {
-    func report(_ modelContext:ModelContext) {
-        delayExecution(.now() + 3.0) {
-            let lapCount = try? modelContext.fetchCount(FetchDescriptor<Lap>())
-            let sessionCount = try? modelContext.fetchCount(FetchDescriptor<Session>())
-            let dayCount = try? modelContext.fetchCount(FetchDescriptor<Day>())
-            let bubbleCount = try? modelContext.fetchCount(FetchDescriptor<Bubble>())
-            
-            print("there are \(lapCount ?? -1) laps, \(sessionCount ?? -1) sessions, \(dayCount ?? -1) days, \(bubbleCount ?? -1) bubbles")
-        }
-    }
-    
     typealias ID = PersistentIdentifier
-    
+
     func day(for bubble:Bubble) -> Day? {
         guard let currentDay = bubble.latestDay else {
             return Day(bubble: bubble)
@@ -216,10 +205,10 @@ final class ViewModel:Sendable {
     func toggleFavorite(for bubble:Bubble) {
         let context = bubble.modelContext
         
-        withAnimation {
+//        withAnimation {
             bubble.favoriteDate =
             bubble.favoriteDate == nil ? .now : nil
-        }
+//        }
         
         try? context?.save()
     }
@@ -234,10 +223,13 @@ final class ViewModel:Sendable {
     
     //MARK: - Deletes
     func delete(bubble:Bubble) {
+        secretary.path = [] //crash if bubble in detailView
+
         let rank = bubble.rank
         
         bubble.markedForDeletion = true
-        
+        bubble.days?.forEach { $0.markedForDeletion = true }
+
         removeMoveSession(for: bubble)
         
         removeAddNoteButton(for: bubble)
@@ -254,10 +246,8 @@ final class ViewModel:Sendable {
         
         discardDetailView()
         
-        let viewContext = bubble.modelContext
-        viewContext?.delete(bubble)
-        try? viewContext?.save()
-        
+        container.mainContext.delete(bubble)
+
         Task.detached {
             await self.setBannerRank(.reset(rank))
             await self.notificationScheduler.cancel(for: rank)
@@ -809,6 +799,8 @@ final class ViewModel:Sendable {
     func reset(_ bubble:Bubble?) async {
         guard let bubble else { return }
 
+        print("reset bubble")
+
         bubble.markAllDaysForDeletion()
         bubble.days?.forEach {
             $0.sessions?.forEach {
@@ -1025,7 +1017,6 @@ final class ViewModel:Sendable {
     
     private init() {
         observe_ToggleBubbleIntent()
-        observe_StartCounterIntent()
     }
 }
 
@@ -1065,20 +1056,10 @@ extension ViewModel {
         }
     }
 
-    private func observe_StartCounterIntent() {
-        let center = NotificationCenter.default
-        let notifications = center.notifications(named: .startCounter)
-
-        task = Task {
-            for await notification in notifications {
-                if notification.name == .startCounter {
-                    let seconds = notification.userInfo!["startCounter"] as! TimeInterval
-                    let kind = seconds == 0 ? Bubble.Kind.stopwatch : .timer(seconds)
-                    let id = await createBubble(kind, color: .siri)
-                    startSiri(id)
-                }
-            }
-        }
+    func startSiriCounter(seconds:TimeInterval) async {
+        let kind = seconds == 0 ? Bubble.Kind.stopwatch : .timer(seconds)
+        let id = await createBubble(kind, color: .siri)
+        startSiri(id)
     }
 
     func bubble(with rank:Int?) -> Bubble? {
@@ -1243,9 +1224,28 @@ extension ViewModel {
     }
 }
 
+struct NameMeView:View {
+    @State private var showAlert = false
+
+    var body: some View {
+        VStack {
+            Circle()
+                .frame(height: 50)
+                .onTapGesture {
+
+                }
+                
+        }
+    }
+}
+
 extension ViewModel {
     nonisolated
     func createPlaceholder(for sessionID:ID) async -> String? {
+        guard calManager.userAllows else {
+            return nil
+        }
+
         Task {
             await secretary.confirmation(show: .placeholderEvent)
         }

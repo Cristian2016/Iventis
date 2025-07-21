@@ -8,51 +8,64 @@
 import SwiftUI
 import MyPackage
 
-struct RunModeOverlay: View {
-    typealias Position = PaletteOverlay.Position
-    
+struct RunModeView2: View {
+    typealias Position = PaletteSheet.Position
+
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(ViewModel.self) private var viewModel
-    
+
     @AppStorage(.Key.tabs) private var selectedTab = TabName.presets.rawValue
-    
-    @Binding var scrollposition:Position?
-    
+
     var selectedColor:Bubble.Color
-            
+
     //MARK: -
     var body: some View {
+        @Bindable var sec = viewModel.secretary
+
         VStack {
-            if isPortrait {
-                CounterStack(selectedColor) {
-                    createStopwatch(selectedColor)
-                } _: {
-                    withAnimation {
-                        scrollposition = .durationPicker
+            HStack {
+                Label("Stopwatch", image: "stopwatch")
+                    .frame(maxWidth: .infinity)
+                    .onTapGesture {
+                        createStopwatch(selectedColor)
                     }
+                divider()
+
+                Label("Timer", image: "timer")
+                    .frame(maxWidth: .infinity)
+                    .onTapGesture {
+                        sec.setDPManager(to: .init(.createTimer(selectedColor)))
+                    }
+                    .popover(isPresented: $sec.showDP) {
+                        if let manager = viewModel.secretary.manager {
+                            DurationPickerView(manager)
+                        }
+                    }
+            }
+            .padding(.vertical, 6)
+            .foregroundStyle(.primary)
+            .font(.title2)
+            .fontWeight(.medium)
+            .lineLimit(1)
+
+            SegmentedPicker(selectedTab: $selectedTab)
+
+            let isPresetsVisible = selectedTab == "presets"
+
+            PresetsList(bubbleColor: selectedColor)
+                .opacity(isPresetsVisible ? 1.0 : 0.0)
+                .overlay {
+                    RecentsList(bubbleColor: selectedColor)
+                        .opacity(isPresetsVisible ? 0.0 : 1.0)
                 }
-            }
-
-            VStack {
-                SegmentedPicker(selectedTab: $selectedTab)
-
-                let isPresetsVisible = selectedTab == "presets"
-
-                PresetsList(bubbleColor: selectedColor)
-                    .opacity(isPresetsVisible ? 1.0 : 0.0)
-                    .overlay {
-                        RecentsList(bubbleColor: selectedColor)
-                            .opacity(isPresetsVisible ? 0.0 : 1.0)
-                    }
-                    .frame(maxHeight: .infinity)
-            }
-            .padding(.top, 6)
-            .task {
-                await NotificationScheduler.shared.requestPermission()
-            }
+                .padding(.trailing)
+                .fontWeight(.medium)
+                .task {
+                    await NotificationScheduler.shared.requestPermission()
+                }
         }
     }
-    
+
     //MARK: -
     private var layout:AnyLayout {
         verticalSizeClass == .regular ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())
@@ -71,7 +84,7 @@ struct RunModeOverlay: View {
         }
         .pickerStyle(.segmented)
     }
-    
+
     //MARK: -
     func createStopwatch(_ color:Bubble.Color) {
         Task {
@@ -79,33 +92,31 @@ struct RunModeOverlay: View {
             viewModel.secretary.palette(.dismiss)
         }
     }
-    
+
     //MARK: -
-    init?(_ selectedColor: Bubble.Color?, _ scrollPosition:Binding<Position?>) {
+    init?(_ selectedColor: Bubble.Color?) {
         guard let selectedColor else { return nil }
-        
-        _scrollposition = scrollPosition
         self.selectedColor = selectedColor
     }
-    
+
     enum TabName:String {
         case presets
         case recents
-        
+
         var displayName:String {
             self.rawValue.capitalized
         }
     }
 }
 
-extension RunModeOverlay {
+extension RunModeView2 {
     struct SegmentedPicker:View {
         @Binding var selectedTab:String
         @State private var shouldRedraw = false
-        
+
         var body: some View {
             let _ = shouldRedraw
-            
+
             Picker("More Timers", selection: $selectedTab) {
                 Text(TabName.presets.displayName)
                     .tag(TabName.presets.rawValue)
@@ -120,16 +131,16 @@ extension RunModeOverlay {
             }
         }
     }
-    
+
     struct CounterStack : View {
         let selectedColor: Bubble.Color
-        
+
         let createStopwatch:() -> ()
         let createTimer:() -> ()
-        
+
         var body: some View {
             let color = Color(selectedColor.name)
-            
+
             HStack {
                 Button {
                     createStopwatch()
@@ -143,7 +154,7 @@ extension RunModeOverlay {
                                 .foregroundStyle(.white)
                         }
                 }
-                
+
                 Button {
                     createTimer()
                 } label: {
@@ -160,7 +171,7 @@ extension RunModeOverlay {
             .foregroundStyle(.white)
             .frame(height: 80)
         }
-        
+
         init(_ selectedColor: Bubble.Color, _ createStopwatch: @escaping () -> Void, _ createTimer: @escaping () -> Void) {
             self.selectedColor = selectedColor
             self.createStopwatch = createStopwatch

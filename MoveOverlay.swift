@@ -30,45 +30,21 @@ struct MoveOverlay: View {
                 .listRowBackground(Color.clear)
             }
             .safeAreaInset(edge: .top) { Header }
-            .safeAreaInset(edge: .bottom) { HintText }
             .listStyle(.plain)
             .frame(maxHeight: 350)
             .refreshable { viewModel.secretary.stripOverlay() }
         } bottom: {
             
         } dragAction: {
-            if !viewModel.secretary.userTappedBackground {
-                viewModel.move(session, to: targetBubble)
-            }
             viewModel.secretary.sessionMoveOverlay(.dismiss)
-        }
-        .onDisappear {
-            delayExecution(.now() + 0.3) {
-                viewModel.secretary.userTappedBackground = false
-            }
         }
     }
     
     private var Header:some View {
         let content:HeaderView.Content = targetBubble == nil ? .moveSession : .moveSessionTo(targetBubble?.displayName)
-        
-        return VStack {
-            Handle()
-            HeaderView(content: content)
-        }
-        .background(.overlay) //.thinMaterial
-    }
-    
-    @ViewBuilder
-    private var HintText:some View {
-        if targetBubble != nil {
-            Text("Drag panel down to move.")
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 4)
-                .background(
-                    .regularMaterial, in: .rect(cornerRadius: 30)
-                )
-        }
+
+        return HeaderView(content: content)
+            .background(.overlay) //.thinMaterial
     }
     
     private func CircleButton(for bubble:Bubble) -> some View {

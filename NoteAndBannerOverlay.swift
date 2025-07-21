@@ -15,18 +15,10 @@ struct NoteAndBannerOverlay: View {
     var bubble:Bubble
         
     var body: some View {
-        TabView(selection: $selectedTab) {
-            BubbleNotesOverlay(bubble)
-                .tag("notes")
-            
-            CompactBubbleList(true)
-                .tag("banner")
-        }
-        .onTapGesture {
-            viewModel.secretary.stripOverlay()
-        }
-        .tabViewStyle(.page)
-//        .transition(.scale(scale: 0.8, anchor: .leading))
+        BubbleNotesSheet(bubble)
+            .onTapGesture {
+                viewModel.secretary.stripOverlay()
+            }
     }
     
     init?(bubble:Bubble?) {

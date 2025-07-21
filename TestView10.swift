@@ -18,6 +18,17 @@ struct TestView10: View {
     
     var body: some View {
         VStack {
+            if #available(iOS 26.0, *) {
+                Button {
+                    
+                } label: {
+                    Label("Web", systemImage: "globe")
+                }
+                .buttonStyle(.glassProminent)
+            } else {
+                // Fallback on earlier versions
+            }
+
             ZStack {
                 if visible {
                     Circle()
@@ -30,9 +41,11 @@ struct TestView10: View {
                         .matchedGeometryEffect(id: "circle", in: circle)
                         .frame(height: 80)
                         .frame(maxWidth: .infinity, alignment: .trailing)
+                        .border(.red)
                         .offset(x: 50)
                 }
             }
+            .border(.blue)
             .onTapGesture {
                 withAnimation {
                     visible.toggle()
@@ -40,9 +53,9 @@ struct TestView10: View {
             }
             
             Rectangle()
-                .aspectRatio(1.0, contentMode: .fit)
-                .frame(height: 80)
+                .frame(width: 80, height: 80)
                 .frame(maxWidth: .infinity, alignment: alignment)
+                .border(.red)
                 .onTapGesture {
                     withAnimation {
                         squareMoved.toggle()

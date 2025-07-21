@@ -3,7 +3,7 @@
 //  Iventis2
 //
 //  Created by Cristian Lapusan on 02.06.2025.
-//
+//https://www.youtube.com/watch?v=LRlSjdTuHWY
 
 
 import Foundation
@@ -13,80 +13,67 @@ import SwiftUI
 import AppIntents
 import MyPackage
 
-struct MoreOverlay:View {
+struct MoreSheet:View {
     @Environment(ViewModel.self) private var viewModel
 
     @AppStorage("appPurchaseDate") private var appDate:Date?
 
-    @AppStorage(.Key.showBottomHint) private var showHints = true
     @AppStorage(.Storage.showPlusButton) private var showPlusButton = true
     @AppStorage(.Storage.showLapTimes) private var showLapTimes = true
     @AppStorage(.Storage.showActiveSessionLabel) var showActiveSessionLabel = true
-
-    @AppStorage(.Storage.useDarkPanels) private var useDarkPanels = false
 
     private var bannerKillTimes:Int {
         UserDefaults.standard.value(forKey: .backgroundTask + "number") as? Int ?? 0
     }
 
-    @State private var show = false
-
     var body: some View {
-        OverlayContainer(transition: .top) {
-            NavigationStack {
+        @Bindable var more = More.shared
+
+        NavigationStack {
+            if more.presentationDetent == .fraction(1.0) {
                 Form {
                     Section {
-                        Toggle(isOn: $showHints) {
-                            Text("Show Hints").font(.title3)
-                            Text("At the bottom of the screen.")
-                        }
-                    }
-
-                    if show {
-                        Text("Banner kill times \(bannerKillTimes)")
-                    }
-
-                    Section {
-                        VStack(alignment: .leading) {
-                            Text("\(Image.lockScreen) Lock screen banner")
-                            Text("Shows on device's lock screen")
-                                .foregroundStyle(.secondary)
-                        }
-
-                        VStack(alignment: .leading) {
-                            Text("\(Image.active) Active session")
-                            Text("Counter has one active session")
-                                .foregroundStyle(.secondary)
-                        }
-
-                        Text("\(Image.reset) Reset counter")
-
-                        Text("\(Image.displayAlwaysON) Display Auto-Lock disabled")
+                        IssuesOverlay()
                     } header: {
-                        Text("Symbols")
+                        let image = Image(systemName: "exclamationmark.triangle.fill")
+                        Text("\(image) Required Permissions")
                     }
 
                     Section {
-                        Toggle(isOn: $useDarkPanels) {
-                            Label("Dark Panels", systemImage: "inset.filled.tophalf.rectangle.portrait")
-                        }
-
                         Toggle(isOn: $showActiveSessionLabel) {
-                            Label("Show Active Label", image: "active")
+                            Label("Active Session Label", image: "active")
                             Text("Displayed next to the counter.")
                         }
 
-                        Toggle(isOn: $showLapTimes) {
-                            Label("Show Lap Start-Pause", systemImage: "clock")
+                        Toggle(isOn: $showPlusButton) {
+                            Label("Plus Button", systemImage: "plus")
+                            Text("Swipe from left edge instead.")
                         }
 
-                        Toggle(isOn: $showPlusButton) {
-                            Label("Show Plus Button", systemImage: "plus")
-                            Text("Or swipe from left screen edge.")
+                        Toggle(isOn: $showLapTimes) {
+                            Label("Lap Start-Pause Dates", systemImage: "clock")
                         }
 
                     } header: {
                         Text("Appearance")
+                    }
+
+                    Section {
+                        VStack(alignment: .leading) {
+                            Text("\(Image.active) Active session")
+                            Text("Counter has one active session.")
+                                .foregroundStyle(.secondary)
+                        }
+
+                        VStack(alignment: .leading) {
+                            Text("\(Image.lockScreen) Lock screen banner")
+                            Text("Counter shows on device's lock screen.")
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Text("\(Image.displayAlwaysON) Display Auto-Lock disabled")
+                    } header: {
+                        Text("Symbols")
                     }
 
                     Section {
@@ -125,22 +112,28 @@ struct MoreOverlay:View {
                             .padding()
                     }
                 }
-                .overlay(alignment: .top) {
-                    Color.clear
-                        .frame(height: 20)
-                        .interceptsGestures()
-                        .onTapGesture {
-                            show.toggle()
-                        }
-                }
+                .navigationTitle("Settings")
+                .navigationBarTitleDisplayMode(.inline)
             }
-        } dragAction: {
-            viewModel.secretary.moreOverlay(.dismiss)
+            else {
+                More.MoreButton()
+            }
         }
         .onAppear {
             withAnimation(.default.delay(0.5)) {
                 More.shared.showButton = false
             }
+        }
+        .presentationDetents([.height(80), .fraction(1.0)], selection: $more.presentationDetent)
+        .presentationDragIndicator(.visible)
+        .presentationBackgroundInteraction(.enabled)
+        .onChange(of: more.presentationDetent) { oldValue, newValue in
+            if oldValue == .fraction(1.0) {
+                More.shared.show = false
+            }
+        }
+        .onDisappear {
+            More.shared.presentationDetent = .height(80)
         }
     }
 
@@ -188,8 +181,7 @@ struct MoreOverlay:View {
 
     private let importantTitles:[Pair] = [
         .init(number: 0, title: "Make sure alarm rings...", image: "bell.and.waves.left.and.right"),
-        .init(number: 1, title: "Keep things tidy", image: "robotic.vacuum"),
-        .init(number: 2, title: "Link counter to a particular calendar", image: "calendar.badge.clock")
+        .init(number: 1, title: "Keep things tidy", image: "robotic.vacuum")
     ]
 
     struct Pair:Hashable {

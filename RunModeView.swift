@@ -9,134 +9,82 @@ import SwiftUI
 import MyPackage
 import SwiftData
 
-struct ControlOverlay: View {
-    @AppStorage(.Key.showBottomHint) private var showBottomHint = true
-
-    typealias Manager = DurationPickerOverlay.Manager
-    
+struct RunModeView: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(ViewModel.self) private var viewModel
-        
-    @State private var segmentSelection = "recents"
-    @State private var scrollPosition:Position? = .control
-    
+
     private var bubble:Bubble
-    
+
     //MARK: -
     var body: some View {
-        //extraPadding horizontal 10 for ControlStack
-        SegmentedOverlay(extraPadding: true) {
-            VStack {
-                Handle()
-                CapsuleTitle(.bubble(bubble))
-
-                ScrollView(.horizontal) {
-                    LazyHStack {
-                        RunModeView
-                        .containerRelativeFrame(.horizontal)
-                        .id(Position.control)
-
-                        DurationPickerOverlay(viewModel.secretary.manager)
-                            .containerRelativeFrame(.horizontal)
-                            .id(Position.durationPicker)
-                    }
-                    .scrollTargetLayout()
-                    .fixedSize()
-                }
-                .scrollIndicators(.hidden)
-                .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $scrollPosition)
-                .onDisappear {
-                    viewModel.secretary.setDPManager(to: nil)
-                    viewModel.secretary.controlScrollPosition = nil
-                }
-            }
-            .onAppear {
-                let manager = Manager(.changeToTimer(bubble))
-                viewModel.secretary.setDPManager(to: manager)
-            }
-        } bottom: {
-            ControlStack(bubble: bubble)
-        } dragAction: {
-            viewModel.secretary.controlOverlay(.dismiss)
-        }
-        .onChange(of: scrollPosition) { oldValue, newValue in
-            if newValue == .control {
-                viewModel.secretary.manager?.resetWheel()
-            }
-            viewModel.secretary.controlScrollPosition = newValue
-        }
-    }
-    
-    //MARK: -
-    @ViewBuilder
-    private var RunModeView:some View {
         @Bindable var theBubble = bubble
-        
-        VStack {
-            CounterStack(bubble) {
-                stopwatchAction()
-            } timerAction: {
-                timerAction()
-            }
-            
-            //⚠️ crash reason? iOS 26 only?
-            SegmentedPicker(selectedTab: $theBubble.selectedTab)
-            
-            let isPresetsVisible = bubble.selectedTab == .presets
-            
-            PresetsList(bubble: bubble)
-                .opacity(isPresetsVisible ? 1.0 : 0.0)
-                .overlay {
-                    RecentsList(bubble: bubble)
-                        .opacity(isPresetsVisible ? 0.0 : 1.0)
+        @Bindable var sec = viewModel.secretary
+        let isTimer = bubble.isTimer
+
+        Section {
+            VStack {
+                HStack {
+                    Label("Stopwatch", image: isTimer ? "stopwatch" : "stopwatch.ok")
+                        .frame(maxWidth: .infinity)
+                        .onTapGesture {
+                            stopwatchAction()
+                        }
+                    divider()
+
+                    Label("Timer", image: isTimer ? "timer.ok" : "timer")
+                        .frame(maxWidth: .infinity)
+                        .onTapGesture {
+                            viewModel.secretary.setDPManager(to: .init(.changeToTimer(bubble)))
+                        }
+                        .popover(isPresented: $sec.showDP) {
+                            if let manager = viewModel.secretary.manager {
+                                DurationPickerView(manager)
+                            }
+                        }
                 }
-                .padding(.trailing)
+                .padding(.vertical, 6)
+                .foregroundStyle(.primary)
+                .font(.title2)
+                .fontWeight(.medium)
+                .lineLimit(1)
+
+                //⚠️ crash reason? iOS 26 only?
+                SegmentedPicker(selectedTab: $theBubble.selectedTab)
+
+                let isPresetsVisible = bubble.selectedTab == .presets
+
+                PresetsList(bubble: bubble)
+                    .opacity(isPresetsVisible ? 1.0 : 0.0)
+                    .overlay {
+                        RecentsList(bubble: bubble)
+                            .opacity(isPresetsVisible ? 0.0 : 1.0)
+                    }
+                    .padding(.trailing)
+                    .fontWeight(.medium)
+            }
+            .onDisappear {
+                viewModel.secretary.setDPManager(to: nil)
+            }
+        } header: {
+            SessionHeader(title: "Run Mode", info: "Current run mode: \(runMode). \nIn 'Recents' long tap duration to remove.\nWanna run the counter as a 5m timer instead? Go to 'Presets' > choose '5m'.")
         }
     }
-    
+
     //MARK: -
     private var isPortrait:Bool {
         verticalSizeClass == .regular
     }
 
-    private var hints:[LocalizedStringKey] {
-        if let scrollPosition {
-            switch scrollPosition {
-                case .control:
-                    return [
-                        "\(Image.bubbleDelete) Delete | \(Image.reset) Reset",
-                        "Change current run mode", "In 'Recents' long tap duration to delete"
-                    ]
-                case .durationPicker:
-                    return ["Drag panel to save","Long tap duration to delete"]
-            }
-        }
-        return [""]
+    private var runMode:String {
+        bubble.isTimer ? "timer" : "stopwatch"
     }
-    
+
     private func stopwatchAction() {
         viewModel.change(bubble, to: .stopwatch)
         viewModel.secretary.controlOverlay(.dismiss)
     }
     
     func dismiss() { viewModel.secretary.controlOverlay(.dismiss) }
-    
-    private func timerAction() {
-        withAnimation {
-            scrollPosition = .durationPicker
-        }
-    }
-    
-    private var infoText:LocalizedStringKey? {
-        switch scrollPosition {
-            case .durationPicker:
-                viewModel.secretary.showSave ?
-                "Drag panel down to save." : "Long tap duration to delete."
-            default:
-                nil
-        }
-    }
     
     //MARK: -
     init?(bubble:Bubble?) {
@@ -146,29 +94,15 @@ struct ControlOverlay: View {
 }
 
 struct StartDelayDisplay:View {
-    @AppStorage(.Key.startDelayExpanded) private var expanded = false
-    @State private var expand = false
-
     @Environment(ViewModel.self) private var viewModel
     private var bubble:Bubble
     
     private let initialStartDelay:Int
     @Binding var chosenStartDelay:Int
-    
-    func removeDelay() {
-        if chosenStartDelay == 0 { return }
-        
-        chosenStartDelay = 0 //clear display
-        
-        if let startDelay = bubble.startDelay {
-            bubble.modelContext?.delete(startDelay)
-            try? bubble.modelContext?.save()
-        }
-    }
-    
+
     //MARK: -
     var body: some View {
-        if expanded || expand {
+        Section {
             content
                 .onTapGesture {
                     guard initialStartDelay != chosenStartDelay else { return }
@@ -182,73 +116,37 @@ struct StartDelayDisplay:View {
                     UserFeedback.singleHaptic(.medium)
                     removeDelay()
                 }
-        } else {
-            Button {
-                withAnimation {
-                    //appStorage values do not fucking animate
-                    expand.toggle()
-
-                    delayExecution(.now() + 2.0) {
-                        expanded.toggle()
-                    }
-                }
-            } label: {
-                VStack {
-                    Label("Delay", systemImage: "arrow.trianglehead.clockwise.rotate.90")
-                        .frame(maxWidth: .infinity)
-                    Text("Delay counter start by seconds.")
-                        .foregroundStyle(.gray)
-                        .font(.body)
-                }
-            }
-            .buttonStyle(.bordered)
-            .font(.title)
-            .fontWeight(.medium)
+        } header: {
+            SessionHeader(title: "Start Delay", info: "Delay start by a number of seconds. Tap start delay to save, or long tap to clear.")
         }
     }
 
     //MARK: - Lego
     private var content:some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .lastTextBaseline) {
-                welcomeText
-                
+        VStack {
+            HStack {
                 Spacer()
-                Text("\(chosenStartDelay)")
+
+                if chosenStartDelay != initialStartDelay {
+                    RoundCheckmark()
+                }
+
+                Text("\(chosenStartDelay)s")
                     .font(.system(size: 50, weight: .semibold))
                     .monospacedDigit()
-                    .layoutPriority(2)
-                
-                Text("sec")
-                    .font(.system(size: 24, weight: .medium))
-                    .minimumScaleFactor(0.1)
             }
-            .padding([.leading, .trailing])
-            .lineLimit(1)
+            .padding(.horizontal)
             .padding(.bottom, 14)
-            .overlay(alignment: .bottom) {
-                divider().offset(y: 6)
-            }
-            
+            .overlay(alignment: .bottom) { divider().offset(y: 6) }
+
             ButtonStack
-        }
-        .onDisappear {
-            if viewModel.secretary.userTappedBackground {
-                viewModel.secretary.userTappedBackground = false
-                return
-            }
-            
-            guard initialStartDelay != chosenStartDelay else { return }
-            
-            let startDelay = TimeInterval(chosenStartDelay)
-            viewModel.save(startDelay:startDelay, for: bubble)
         }
         .disabled(bubble.isRunning ? true : false)
         .overlay {
             if bubble.isRunning {
                 Text("To set start delay, [pause counter](ez://pauseCounter) first.")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(.ultraThinMaterial, in: .rect(cornerRadius: 14))
+                    .background(.ultraThinMaterial, in: ContainerRelativeShape())
                     .myFont(.title2, lineLimit: nil)
             }
         }
@@ -273,20 +171,31 @@ struct StartDelayDisplay:View {
         HStack {
             ForEach(seconds, id: \.self) { value in
                 Button {
-                    chosenStartDelay += (Int(value) ?? 0)
+                    chosenStartDelay += Int(value)!
                 } label: {
                     Text("\(value)")
                         .frame(maxWidth: .infinity)
                         .fontWeight(.semibold)
                 }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
+                .buttonStyle(.glassProminent)
             }
         }
         .myFont()
         .padding(6)
     }
-    
+
+    //MARK: -
+    func removeDelay() {
+        if chosenStartDelay == 0 { return }
+
+        chosenStartDelay = 0 //clear display
+
+        if let startDelay = bubble.startDelay {
+            bubble.modelContext?.delete(startDelay)
+            try? bubble.modelContext?.save()
+        }
+    }
+
     private let seconds = ["5", "10", "20", "45"]
     
     //MARK: -
@@ -300,7 +209,7 @@ struct StartDelayDisplay:View {
 #Preview {
     let bubble = Bubble(.timer(200), .blue)
     
-    ControlOverlay(bubble: bubble)
+    RunModeView(bubble: bubble)
         .environment(ViewModel.shared)
 }
 
@@ -369,7 +278,7 @@ struct CounterStack:View {
     }
 }
 
-extension ControlOverlay {
+extension RunModeView {
     ///stopwatch and timer
     struct ButtonStack: View {
         @Environment(ViewModel.self) private var viewModel
@@ -573,12 +482,6 @@ extension ControlOverlay {
                         }
                     }
                 }
-                .overlay(alignment: .bottom) {
-                    if recentDurations.count < 3 {
-                        Text("Long tap duration to delete.")
-                            .foregroundStyle(.secondary)
-                    }
-                }
             }
         }
         
@@ -604,100 +507,13 @@ extension ControlOverlay {
         
         private var emptyView:some View {
             ContentUnavailableView {
-                let name = bubble.isTimer ? "Edit" : "Timer"
+//                let name = bubble.isTimer ? "Edit" : "Timer"
+                let name = "Timer"
 
-                Text("Recent durations are shown here. Tap '\(name)' to add new duration.")
+                Text("Recently used durations are shown here. Tap '\(name)' to add new duration.")
                     .foregroundStyle(.secondary)
                     .myFont(.title3, lineLimit: 3)
             }
-        }
-    }
-    
-    ///renew reset delete
-    struct ControlStack:View {
-        @Environment(ViewModel.self) private var viewModel
-        @Environment(\.verticalSizeClass) private var verticalSizeClass
-        @Environment(\.modelContext) private var modelContext
-        
-        var bubble:Bubble
-        
-        //MARK: -
-        var body: some View {
-            layout {
-                DeleteButton
-                ResetButton
-                
-                if !isPortait {
-                    Text("Calendar events will not be removed!")
-                        .foregroundStyle(.secondary)
-                        .font(.body)
-                        .padding(.horizontal, 14)
-                }
-            }
-            .frame(height: heigth)
-            .tint(.black)
-        }
-        
-        //MARK: - Lego
-        private var isPortait:Bool {
-            verticalSizeClass == .regular
-        }
-        
-        private var DeleteButton:some View {
-            Button(role: .destructive) {
-                viewModel.secretary.controlOverlayBubble = nil //⚠️ 1
-                viewModel.delete(bubble: bubble)
-                viewModel.secretary.controlOverlay(.dismiss)
-            } label: {
-                Color.red
-                    .clipShape(ContainerRelativeShape())
-                    .overlay {
-                        Label("Delete", systemImage: "trash")
-                            .font(.title)
-                            .fontWeight(.bold)
-                            .labelStyle(AdaptableStyle())
-                            .foregroundStyle(.white)
-                    }
-            }
-        }
-
-        private var ResetButton:some View {
-            Button {
-                Task {
-                    await viewModel.reset(bubble)
-                    viewModel.secretary.controlOverlay(.dismiss)
-                    viewModel.secretary.confirmation(show: .bubbleReset)
-                }
-            } label: {
-                Color.cyan.mix(with: .blue, by: 0.5)
-                    .clipShape(ContainerRelativeShape())
-                    .overlay {
-                        Label("Reset", systemImage: "arrow.counterclockwise")
-                            .font(.title)
-                            .fontWeight(.bold)
-                            .labelStyle(AdaptableStyle())
-                            .foregroundStyle(.white)
-                    }
-            }
-            .opacity(bubble.state == .brandNew ? 0.3 : 1.0)
-            .disabled(bubble.state == .brandNew ? true : false)
-        }
-
-        //MARK: -
-        private var leftRadii:RectangleCornerRadii {
-            verticalSizeClass == .regular ? .init(topLeading: 0.0, bottomLeading: 20.0, bottomTrailing: 0.0, topTrailing: 0.0) : .init(topLeading: 20.0, bottomLeading: 0.0, bottomTrailing: 0.0, topTrailing: 20.0)
-        }
-        
-        private var rightRadii:RectangleCornerRadii {
-            verticalSizeClass == .regular ? .init(topLeading: 0.0, bottomLeading: 0.0, bottomTrailing: 20.0, topTrailing: 0.0) : .init(topLeading: 0.0, bottomLeading: 20.0, bottomTrailing: 20.0, topTrailing: 0.0)
-        }
-        
-        private var layout:AnyLayout {
-            verticalSizeClass == .regular ? AnyLayout(HStackLayout()) : AnyLayout(VStackLayout())
-        }
-        
-        private var heigth:CGFloat {
-            verticalSizeClass == .regular ? 70 : 200
         }
     }
     
@@ -727,6 +543,89 @@ struct TimerButton:View {
             .padding(.vertical, 10)
             .overlay(alignment: .trailing) { divider() }
             .interceptsGestures()
+    }
+}
+
+///renew reset delete
+struct DeleteResetButtons:View {
+    @Environment(ViewModel.self) private var viewModel
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.modelContext) private var modelContext
+
+    var bubble:Bubble
+
+    //MARK: -
+    var body: some View {
+        Section {
+            HStack {
+                DeleteButton
+                ResetButton
+            }
+            .frame(height: height)
+            .tint(.black)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+        } header: {
+            SessionHeader(title: "Delete & Reset", info: "Delete and reset do not delete calendar events. Reset removes all sessions.")
+        }
+    }
+
+    //MARK: - Lego
+    private var isPortait:Bool {
+        verticalSizeClass == .regular
+    }
+
+    private var DeleteButton:some View {
+        Color.red
+            .clipShape(.rect(cornerRadius: 30))
+            .overlay {
+                Label("Delete", systemImage: "trash")
+                    .font(.title)
+                    .fontWeight(.bold)
+                    .labelStyle(AdaptableStyle())
+                    .foregroundStyle(.white)
+            }
+            .frame(maxWidth: 180)
+            .onTapGesture {
+                viewModel.secretary.controlOverlayBubble = nil //⚠️ 1
+                viewModel.delete(bubble: bubble)
+                viewModel.secretary.controlOverlay(.dismiss)
+            }
+    }
+
+    private var ResetButton:some View {
+        Color.cyan.brightness(-0.15)
+            .clipShape(.rect(cornerRadius: 30))
+            .overlay {
+                Label("Reset", systemImage: "arrow.counterclockwise")
+                    .font(.title)
+                    .fontWeight(.bold)
+                    .labelStyle(AdaptableStyle())
+                    .foregroundStyle(.white)
+            }
+            .frame(maxWidth: 180)
+            .onTapGesture {
+                Task {
+                    await viewModel.reset(bubble)
+                    viewModel.secretary.controlOverlay(.dismiss)
+                    viewModel.secretary.confirmation(show: .bubbleReset)
+                }
+            }
+        .opacity(bubble.state == .brandNew ? 0.3 : 1.0)
+        .disabled(bubble.state == .brandNew ? true : false)
+    }
+
+    //MARK: -
+    private var leftRadii:RectangleCornerRadii {
+        verticalSizeClass == .regular ? .init(topLeading: 0.0, bottomLeading: 20.0, bottomTrailing: 0.0, topTrailing: 0.0) : .init(topLeading: 20.0, bottomLeading: 0.0, bottomTrailing: 0.0, topTrailing: 20.0)
+    }
+
+    private var rightRadii:RectangleCornerRadii {
+        verticalSizeClass == .regular ? .init(topLeading: 0.0, bottomLeading: 0.0, bottomTrailing: 20.0, topTrailing: 0.0) : .init(topLeading: 0.0, bottomLeading: 20.0, bottomTrailing: 20.0, topTrailing: 0.0)
+    }
+
+    private var height:CGFloat {
+        verticalSizeClass == .regular ? 70 : 200
     }
 }
 

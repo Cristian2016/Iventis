@@ -12,15 +12,6 @@ extension UserDefaults {
 }
 
 extension String {
-    func commonItems(with string2:String) -> Set<String> {
-        let splits1 = Set(self.split(separator: " ").map({ $0.lowercased() }))
-        let splits2 = Set(string2.split(separator: " ").map({ $0.lowercased() }))
-
-        let commonItems = splits1.intersection(splits2)
-
-        return commonItems
-    }
-
     static let appGroupName = "group.com.Iventis2"
 
     static let appGroup = "group.com.9Y4P937TQP.Iventis"
@@ -28,6 +19,8 @@ extension String {
 
     ///AppStorage keys
     struct Storage {
+        static let calMenuExpanded = "calMenuExpanded"
+
         static let firstEverBubbleCreated = "firstEverBubbleCreated13"
 
         static let showActiveSessionLabel = "showActiveSessionLabel"
@@ -42,6 +35,5 @@ extension String {
         static let showSessionEndDate = "showSessionEndDate"
 
         static let useDarkPanels = "useDarkPanels"
-        static let useDarkPanelBackground = "useDarkPanelBackground"
     }
 }

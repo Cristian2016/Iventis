@@ -37,6 +37,6 @@ extension EmptyViewContent {
             self.subtitle = subtitle
         }
         
-        nonisolated(unsafe) static let recents = Content("No Recent", "Recent timer durations are shown here.")
+        nonisolated(unsafe) static let recents = Content("No Recent", "Recently used timer durations are shown here.")
     }
 }

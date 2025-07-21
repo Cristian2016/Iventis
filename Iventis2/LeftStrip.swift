@@ -20,14 +20,6 @@ struct LeftStrip: View {
             .gesture(
                 DragGesture(minimumDistance: 1)
                     .onEnded { value in
-                        let translation = value.translation
-                        
-                        let xDelta = translation.width
-                        let yDelta = translation.height
-                        
-                        viewModel.secretary.transition =
-                        transition(x: xDelta, y: yDelta)
-                        
                         viewModel.secretary.palette(.show)
                     }
             )

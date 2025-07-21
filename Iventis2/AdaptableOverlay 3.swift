@@ -27,19 +27,19 @@ struct SegmentedOverlay<Top:View, Bottom:View>:View {
                 top
                     .padding(10)
                     .onTapGesture {}
-                    .background {
-                        ContainerRelativeShape()
-                            .fill(.overlay)
-                            .standardShadow()
-                    }
+                    .background(
+                        .overlay, in: .rect(cornerRadius: .Overlay.cornerRadius)
+                    )
+                    .compositingGroup() //prevents shadow on every view
+                    .standardShadow()
                 bottom
                     .padding(10)
                     .onTapGesture {}
-                    .background {
-                        ContainerRelativeShape()
-                            .fill(.overlay)
-                            .standardShadow()
-                    }
+                    .background(
+                        .overlay, in: .rect(cornerRadius: .Overlay.cornerRadius)
+                    )
+                    .compositingGroup() //prevents shadow on every view
+                    .standardShadow()
                     .padding(.horizontal, extraPadding ? 10 : 0)
             }
             .containerRelativeFrame(.vertical) //3
@@ -49,7 +49,6 @@ struct SegmentedOverlay<Top:View, Bottom:View>:View {
         .frame(maxWidth: width)
         .scrollIndicators(.hidden)
         .onTapGesture {
-            viewModel.secretary.userTappedBackground = true
             dragAction()
         }
         .refreshable { dragAction() }

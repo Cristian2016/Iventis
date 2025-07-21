@@ -7,57 +7,67 @@
 
 import SwiftUI
 import SwiftData
+import MyPackage
 
-struct BubbleNotesOverlay: View {
+struct BubbleNotesSheet: View {
     @Environment(ViewModel.self) private var viewModel
     
     @Query private var bubbleNotes:[BubbleNote]
     
     private let enteredTextLimit = 9
     @State private var enteredText = ""
-    
+
+    @State private var show = false
+
     private var bubble:Bubble
     
     //MARK: -
     var body: some View {
-        AdaptableOverlay1(hasTextField: true) {
-            VStack {
-                Handle()
-                CapsuleTitle(.bubble(bubble))
-                Field
-                    .onSubmit {
-                        assignAndCreateNote()
-                        viewModel.secretary.notesOverlay(.dismiss)
+        VStack {
+            CapsuleTitle(.bubble(bubble))
+
+            List {
+                VStack {
+                    Field
+
+                    SaveClearButtons(show: $show) {
+                        save()
+                    } clearAction: {
+                        clear()
                     }
-                
-                NotesGrid(bubble, allNotes, $enteredText)
+                    .padding(.top, 10)
+                }
+                .onSubmit {
+                    save()
+                }
+
+                Section {
+                    NotesGrid(bubble, allNotes, $enteredText)
+                } header: {
+                    Text("Notes")
+                } footer: {
+                    Text("Long tap note to delete.")
+                }
             }
-            .frame(maxHeight: 350)
-        } bottom: {
-            
-        } dragAction: {
-            viewModel.secretary.notesOverlay(.dismiss) //dismiss
         }
-        .onDisappear {
-            if viewModel.secretary.userTappedBackground {
-                viewModel.secretary.userTappedBackground.toggle()
-                return
+        .presentationDragIndicator(.visible)
+        .presentationDetents([.fraction(0.62), .fraction(1.0)]) //0.61
+        .presentationBackground(.ultraThinMaterial)
+        .padding(.top)
+        .ignoresSafeArea()
+        .onChange(of: enteredText) { _, newValue in
+            withAnimation {
+                show = !newValue.isEmpty
             }
-            
-            assignAndCreateNote()
         }
-        .padding(.vertical)
     }
-    
+
     //MARK: -
     private var Field:some View {
         TextField("Counter Note", text: $enteredText)
             .multilineTextAlignment(.center)
             .textInputAutocapitalization(.words)
-            .padding(10)
             .font(.title)
-            .background(.regularMaterial, in: .rect(cornerRadius: 10))
-            .overlay(.quaternary, in: .rect(cornerRadius: 10).stroke())
             .overlay(alignment: .trailingFirstTextBaseline) {
                 CharactersCounterLabel
             }
@@ -67,7 +77,7 @@ struct BubbleNotesOverlay: View {
                 }
             }
     }
-    
+
     @ViewBuilder
     private var CharactersCounterLabel:some View {
         if !enteredText.isEmpty {
@@ -77,33 +87,43 @@ struct BubbleNotesOverlay: View {
                 .padding(.trailing)
         }
     }
-    
+
     //MARK: -
-    private func assignAndCreateNote() {
+    private func save() {
+        UserFeedback.singleHaptic(.soft)
+        guard !enteredText.isEmpty else { return }
+
         viewModel.assignAndCreateNote(enteredText: &enteredText, to: bubble)
+
+        viewModel.secretary.notesOverlay(.dismiss)
     }
-    
+
+    func clear() {
+        UserFeedback.singleHaptic(.soft)
+        enteredText = ""
+    }
+
     private var sortedNotes:[BubbleNote] {
         var own = [BubbleNote]()
         var others = [BubbleNote]()
-        
+
         bubbleNotes.forEach {
             $0.bubble == bubble ? own.append($0) : others.append($0)
         }
-         
+
         return own + others //1
     }
-    
+
     private var allNotes:[String] {
         sortedNotes.map { $0.note }
     }
-    
+
     //MARK: -
     init?(_ bubble:Bubble?) {
         guard let bubble else { return nil }
-        
+
         self.bubble = bubble
-    
+
         let sort = SortDescriptor(\BubbleNote.date, order: .reverse)
         let descriptor = FetchDescriptor(sortBy: [sort])
         _bubbleNotes = Query(descriptor, animation: .default)

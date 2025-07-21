@@ -10,22 +10,19 @@ import SwiftUI
 ///ex: Confirm delete session, etc
 struct ConfirmationOverlay<Content:View>:View {
     @Environment(ViewModel.self) private var viewModel
-    
+
     var body: some View {
         ScrollView {
-            VStack {
-                Handle()
-                content
-            }
-            .padding(10)
-            .background { Overlay() }
+            content
+                .padding(10)
+                .background { Overlay() }
         }
         .scrollClipDisabled()
         .scrollIndicators(.hidden)
         .refreshable { dragAction() }
         .padding(2)
     }
-    
+
     //MARK: -
     init(@ViewBuilder top: () -> Content,
          dragAction: @escaping () -> ()) {

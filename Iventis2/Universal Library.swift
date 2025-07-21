@@ -33,7 +33,7 @@ extension String {
         static let selectedPalette = "selectedPalette"
         
         static let showSave = "showSave"
-        static let showBottomHint = "showBottomHint"
+        static let showInfo = "showInfo"
         static let tabs = "tabs"
         static let showPresets = "showPresets"
         
@@ -43,12 +43,15 @@ extension String {
         static let appPurchase = "appPurchaseDate2"
         static let optionPurchase = "optionPurchaseDate2"
 
-        static let runModeExpanded = "runModeExpanded5"
-        static let colorPaletteExpanded = "colorPaletteExpanded5"
-        static let startDelayExpanded = "startDelayExpanded5"
+        ///lock screen banner
+        static let scheduledKillDate = "scheduledKillDate"
+
+        ///when lock screen banner was killed
+        static let killDate = "killDate"
 
         ///scheduledBannerKillDate
-        static let bannerKill = "scheduledBannerKillDate"
+
+        static let defaultCalendar = "defaultCalendar"
     }
 }
 

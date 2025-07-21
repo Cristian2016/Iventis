@@ -15,9 +15,7 @@ struct NotesGrid:View {
     //MARK: -
     @Environment(ViewModel.self) private var viewModel
     @Environment(\.modelContext) private var modelContext
-    
-    @State private var showPopover = false
-    
+
     private var container:ModelContainer {
         modelContext.container
     }
@@ -36,13 +34,6 @@ struct NotesGrid:View {
         ScrollView {
             if notes.isEmpty {
                 EmptyView
-            } else {
-                if filteredNotes.isEmpty {
-                    Text("Drag panel down to save.")
-                        .font(.title2)
-                        .padding()
-                        .truncationMode(.tail)
-                }
             }
             
             LazyVGrid(columns: columns) {
@@ -60,26 +51,12 @@ struct NotesGrid:View {
                 }
             }
         }
-        .popover(isPresented: $showPopover) {
-            let image = Image("calendarOption")
-            PopoverView(content: .init(body: calendarAutosend, image: image))
-        }
-        .onOpenURL { url in
-            if url.absoluteString.contains("calendarAutosend") {
-                showPopover.toggle()
-            }
-        }
         .overlay(alignment: .trailing) {
             //hides the vertical lines
             Color.overlay
                 .frame(width: 2)
         }
         .padding(.horizontal, 6)
-        .overlay(alignment: .bottom) {
-            if (1...7).contains(filteredNotes.count) {
-                HintView
-            }
-        }
     }
     
     //MARK: -
@@ -97,7 +74,7 @@ struct NotesGrid:View {
     }
     
     private var EmptyView:some View {
-        Text("Enter note, then drag panel down to save. Or [add sample notes](ez://sampleBubbleNotes).")
+        Text("Enter note. Or [add sample notes](ez://sampleBubbleNotes).")
             .lineLimit(nil)
             .font(.title3)
             .padding()
@@ -127,12 +104,7 @@ struct NotesGrid:View {
         VStack {
             Divider()
             
-            if notable as? Bubble != nil {
-                let text:LocalizedStringKey = "Long tap note to delete. [more](ez://calendarAutosend)"
-                Text(text)
-            } else {
-                Text("Long tap note to delete.")
-            }
+            Text("Long tap note to delete.")
         }
         .frame(maxWidth: .infinity, alignment: .center)
         .foregroundStyle(.secondary)

@@ -131,12 +131,6 @@ struct RecentsList:View {
                     }
                 }
             }
-            .overlay(alignment: .bottom) {
-                if recentDurations.count < 3 {
-                    Text("Long tap duration to delete.")
-                        .foregroundStyle(.secondary)
-                }
-            }
         }
     }
     
@@ -156,7 +150,7 @@ struct RecentsList:View {
     
     private var emptyView:some View {
         ContentUnavailableView {
-            Text("Recent durations are shown here. Tap 'Timer' to add new duration.")
+            Text("Recently used durations are shown here. Tap 'Timer' to add new duration.")
                 .foregroundStyle(.secondary)
                 .myFont(.title3, lineLimit: 3)
         }

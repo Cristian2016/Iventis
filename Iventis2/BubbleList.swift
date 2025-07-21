@@ -11,15 +11,15 @@ import AppIntents //1 SiriTipView visible if AppShortcutsProvider implemented
 
 struct BubbleList: View {
     @AppStorage(.Key.appPurchase) private var appPurchase = false
-    
     @AppStorage(HideOrdinary.key) private var hide = HideOrdinary()
-    
-    @Environment(ViewModel.self) private var viewModel
-    
+
+    @AppStorage(.Key.showInfo) private var showInfo = true
+
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.colorScheme) private var colorScheme
-    
-    @Query(animation: .default) private var bubbles:[Bubble]
+
+    @Environment(ViewModel.self) private var viewModel
+    @Query private var bubbles:[Bubble]
     
     private var filteredBubbles:[Bubble] {
         if hide.ordinary {
@@ -47,7 +47,7 @@ struct BubbleList: View {
                 }
                 .listRowInsets(cellInsets)
             }
-            
+
             if hide.ordinary { SmallBubbleList }
         }
         .navigationDestination(for: Bubble.self) {
@@ -59,9 +59,11 @@ struct BubbleList: View {
         .background(gradient)
         .overlay(alignment: .leading) { LeftStrip() }
         .toolbar {
-            ToolbarItem { favButton }
-            ToolbarItem { SleepDisplayButton() }
-            ToolbarItem { PlusButton() }
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                FavoriteButton
+                SleepDisplayButton()
+                PlusButton()
+            }
         }
         .onChange(of: bubbles.count) {
             showAppStoreLabel($1)
@@ -69,16 +71,11 @@ struct BubbleList: View {
         .onAppear {
             showAppStoreLabel(bubbles.count)
         }
-        .blur(radius: bluriness)
     }
     
     //MARK: -
     private var showHint:Bool {
         verticalSizeClass == .regular && viewModel.secretary.overlays.isEmpty && bubbles.count < 4
-    }
-
-    private var bluriness:CGFloat {
-        viewModel.secretary.overlays.isEmpty ? 0.0 : 4.0
     }
 
     private func showAppStoreLabel(_ count:Int) {
@@ -105,7 +102,7 @@ struct BubbleList: View {
     
     //MARK: - Lego
     @ViewBuilder
-    private var favButton:some View {
+    private var FavoriteButton:some View {
         let favorites = bubbles.compactMap(\.favoriteDate) //⚠️ fix
         
         let image = hide.ordinary ? "star.fill" : "star"
@@ -144,7 +141,7 @@ struct BubbleList: View {
     
     //MARK: -
     init(_ rank:Int? = nil) {
-        let predicate:Predicate<Bubble>? = rank == nil ? nil : #Predicate<Bubble> { !$0.markedForDeletion && $0.rank == rank! }
+//        let predicate:Predicate<Bubble>? = rank == nil ? nil : #Predicate<Bubble> { !$0.markedForDeletion && $0.rank == rank! }
 
         let sort = [
             SortDescriptor(\Bubble.favoriteDate, order: .reverse),
@@ -221,4 +218,5 @@ extension Image {
     static let lockScreen = Image("lockScreen")
     static let displayAlwaysON = Image(systemName: "sun.horizon.fill")
     static let displayDefault = Image(systemName: "sun.horizon")
+    static let chevronRight = Image(systemName: "chevron.right")
 }

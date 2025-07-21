@@ -96,28 +96,20 @@ struct MaxBubbleCell:View {
                             viewModel.closeSession(of: bubble)
                         }
                         .frame(maxWidth: .infinity)
-                    
-                    VStack {
-                        Button {
-                            viewModel.secretary.moreOverlay(.show, for: bubble)
-                        } label: {
-                            Label("Delay & Color", systemImage: "paintpalette")
-                                .labelStyle(.iconOnly)
-                        }
-                        
-                        Button {
-                            viewModel.secretary.controlOverlay(.show, for: bubble)
-                        } label: {
-                            Label("Control", systemImage: "slider.vertical.3")
-                                .labelStyle(.iconOnly)
-                        }
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    Button {
+                        viewModel.secretary.controlOverlay(.show, for: bubble)
+                    } label: {
+                        Label("Control", systemImage: "slider.vertical.3")
+                            .labelStyle(.iconOnly)
                     }
                     .font(.largeTitle)
                     .fontWeight(.bold)
                     .buttonStyle(.bordered)
-                    .buttonBorderShape(.circle)
+                    .buttonBorderShape(.capsule)
                     .tint(.white)
-                    .padding()
+                    .padding(.trailing)
                 }
                 .ignoresSafeArea(edges: [.top, .bottom, .trailing])
             }

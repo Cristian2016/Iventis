@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct DetailViewTabs: View {
+    @AppStorage(.Key.showInfo) private var showInfo = true
+
     @State private var selectedTab = "Content"
     @Binding var needlePosition:Int
     

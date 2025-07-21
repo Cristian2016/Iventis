@@ -16,7 +16,7 @@ struct OverlayContainer<Content:View>: View {
     
     var body: some View {
         let width = sizeClass == .regular ? CGFloat(400) : 700
-        let height = sizeClass == .regular ? CGFloat(480) : 330
+        let height = sizeClass == .regular ? CGFloat(440) : 330
 
         ScrollView {
             content

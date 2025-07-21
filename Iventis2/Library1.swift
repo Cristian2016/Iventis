@@ -279,7 +279,21 @@ extension Date {
         
         return dateFormatter.string(from: self)
     }
-    
+
+    var hmDay: String {
+        let dateFormatter = DateFormatter()
+
+        dateFormatter.locale = Locale.current
+        dateFormatter.calendar = Calendar.current
+
+        dateFormatter.dateFormat = "HH:mm E d"
+
+        dateFormatter.amSymbol = "am"
+        dateFormatter.pmSymbol = "pm"
+
+        return dateFormatter.string(from: self)
+    }
+
     var hm: String {
         let dateFormatter = DateFormatter()
         
@@ -509,6 +523,9 @@ public extension Image {
     static let info = Image(systemName: "info.circle")
     static let alert = Image(systemName: "exclamationmark.triangle")
     static let checkmark = Image(systemName: "checkmark")
+
+    static let roundCheckmark = Image(systemName: "checkmark.circle.fill")
+
     static let timer = Image(systemName: "timer")
     static let stopwatch = Image(systemName: "stopwatch")
     static let more = Image(systemName: "ellipsis.circle.fill")

@@ -11,7 +11,7 @@ import AppIntents
 struct StartCounter: AppIntent {
     static let title: LocalizedStringResource = "Start Counter"
     
-    @Parameter(title: "Duration", requestValueDialog: "For how long?")
+    @Parameter(title: "Duration", requestValueDialog: "How many minutes?")
     var minutes: Measurement<UnitDuration>
     
 //    static var parameterSummary: some ParameterSummary {
@@ -25,8 +25,10 @@ struct StartCounter: AppIntent {
     
     private func convert(_ unit:Measurement<UnitDuration>) -> String {
         let formatter = MeasurementFormatter()
+
         formatter.unitOptions = .providedUnit
         formatter.unitStyle = .medium
+
         return formatter.string(from: unit)
     }
 
@@ -35,8 +37,7 @@ struct StartCounter: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let seconds = minutes.converted(to: .seconds).value
 
-        let info = ["startCounter":seconds]
-        center.post(name: .startCounter, object: nil, userInfo: info)
+        await ViewModel.shared.startSiriCounter(seconds: seconds)
 
         let dialog = convert(minutes)
 

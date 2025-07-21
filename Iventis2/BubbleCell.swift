@@ -45,7 +45,7 @@ struct BubbleCell: View {
             .onLongPressGesture { showNotes() }
             .swipeActions(allowsFullSwipe: true) {
                 ControlButton
-                DelayButton
+                LockScreenButton
             }
             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                 FavoriteButton
@@ -64,15 +64,43 @@ struct BubbleCell: View {
     private var FavoriteButton:some View {
         let image = bubble.favoriteDate != nil ? "star.slash" : "star"
         let color1 = bubble.favoriteDate != nil ? Color.gray : .purple2.opacity(0.6)
-        
+        let name = bubble.favoriteDate != nil ? "Unfav" : "Favorite"
+
         return Button {
             viewModel.toggleFavorite(for: bubble)
         } label: {
-            Label("Favorite", systemImage: image)
+            Label(name, systemImage: image)
         }
         .tint(color1)
     }
-        
+
+    private var bubbleHasBanner:Bool {
+        Secretary.bannerRank == bubble.rank
+    }
+
+    private var LockScreenButton:some View {
+        let bubbleHasBanner = self.bubbleHasBanner
+
+        return Button {
+            UserFeedback.singleHaptic(.medium)
+
+            guard bubbleHasBanner else {
+                viewModel.setBannerRank(.value(bubble.rank))
+                viewModel.secretary.confirmation(show: .lockScreen)
+                viewModel.secretary.leadingSwipeBubble = nil
+
+                return
+            }
+
+            viewModel.secretary.bannerRankBubble(.show)
+
+            viewModel.secretary.leadingSwipeBubble = nil
+        } label: {
+            Label("Lock Screen", image: "lockScreen")
+        }
+        .tint(.gray)
+    }
+
     private var ControlButton:some View {
         Button {
             viewModel.secretary.controlOverlay(.show, for: bubble)
@@ -81,16 +109,7 @@ struct BubbleCell: View {
         }
         .tint(.red)
     }
-    
-    private var DelayButton:some View {
-        Button {
-            viewModel.secretary.moreOverlay(.show, for: bubble)
-        } label: {
-            Label("Delay & Color", systemImage: "paintpalette")
-        }
-        .tint(.grayBlue1)
-    }
-    
+
     private var RightSide:some View {
         HStack {
             VStack(alignment: .leading) {

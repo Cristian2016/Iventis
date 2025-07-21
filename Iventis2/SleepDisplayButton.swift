@@ -31,21 +31,14 @@ struct SleepDisplayButton: View {
     
     var body: some View {
         let sleepAllowed = viewModel.secretary.sleepAllowed
-        
-        Menu {
-            //buttons
-            Button {
-                viewModel.secretary.bannerRankBubble(.show)
-            } label: {
-                Label("Lock Screen Counter", image: "lockScreen")
-            }
+
+        Button {
+            toggleSleepAllowed()
         } label: {
             let title = sleepAllowed ? "Device allowed to sleep" : "Display Not Allowed to Sleep"
             let imageName = sleepAllowed ? "sun.horizon" : "sun.horizon.fill"
-            
+
             Label(title, systemImage: imageName)
-        } primaryAction: {
-            toggleSleepAllowed()
         }
     }
     

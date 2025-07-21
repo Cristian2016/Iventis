@@ -15,9 +15,9 @@ struct WheelsStack: View {
     @State private var minutes = 0
     @State private var seconds = 0
     
-    private let manager:DurationPickerOverlay.Manager
+    private let manager:DurationPickerView.Manager
     private let bubbleColor:Bubble.Color
-    private let reason:DurationPickerOverlay.Manager.Reason
+    private let reason:DurationPickerView.Manager.Reason
     
     var body: some View {
         wheels
@@ -56,37 +56,39 @@ struct WheelsStack: View {
     }
     
     private var wheels:some View {
-        HStack {
-            Picker("Hr", selection: $hours) {
-                ForEach(0..<49) { value in
-                    Text("\(value)")
+        VStack {
+            HStack {
+                Text("Hr")
+                    .frame(maxWidth: .infinity)
+                Text("Min")
+                    .frame(maxWidth: .infinity)
+                Text("Sec")
+                    .frame(maxWidth: .infinity)
+            }
+            .foregroundStyle(.secondary)
+
+            HStack {
+                Picker("Hr", selection: $hours) {
+                    ForEach(0..<49) { value in
+                        Text("\(value)")
+                    }
                 }
-            }
-            .overlay(alignment: .top) {
-                Text("Hours").background(.overlayBackground)
-            }
-            
-            Picker("Min", selection: $minutes) {
-                ForEach(0..<60) { value in
-                    Text("\(value)")
+
+                Picker("Min", selection: $minutes) {
+                    ForEach(0..<60) { value in
+                        Text("\(value)")
+                    }
                 }
-            }
-            .overlay(alignment: .top) {
-                Text("Minutes").background(.overlayBackground)
-            }
-            
-            Picker("Sec", selection: $seconds) {
-                ForEach(0..<60) { value in
-                    Text("\(value)")
+
+                Picker("Sec", selection: $seconds) {
+                    ForEach(0..<60) { value in
+                        Text("\(value)")
+                    }
                 }
-            }
-            .overlay(alignment: .top) {
-                Text("Seconds").background(.overlayBackground)
             }
         }
         .pickerStyle(.wheel)
         .font(.minOverlayTitle)
-        .frame(maxHeight: .infinity)
     }
     
     private func createTimer() {
@@ -100,7 +102,7 @@ struct WheelsStack: View {
     }
     
     //MARK: - init
-    init?(_ manager:DurationPickerOverlay.Manager) {
+    init?(_ manager:DurationPickerView.Manager) {
         self.reason = manager.reason
         self.manager = manager
         

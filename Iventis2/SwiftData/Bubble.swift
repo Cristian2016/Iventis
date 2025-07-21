@@ -10,6 +10,7 @@
 import SwiftData
 import Foundation
 import SwiftUI
+import EventKit
 
 extension String {
     struct Hint {
@@ -25,7 +26,10 @@ final class Bubble {
             UserDefaults.shared.set(true, forKey: .Hint.counterNote)
         }
     }
-    
+
+    //send events to this calendar, instead of default calendar
+    var matchingCalID:String?
+
     var upnextLapNote:String?
     
     @Transient
@@ -237,8 +241,15 @@ extension Bubble {
 
         var describe:String {
             switch self {
-                case .stopwatch: "Stopw"
+                case .stopwatch: "Stopwatch"
                 case .timer(let duration): "\(duration.hms)"
+            }
+        }
+
+        var describeLong:String {
+            switch self {
+                case .stopwatch: "Stopwatch"
+                case .timer(let duration): "\(duration.hms) Timer"
             }
         }
     }
@@ -274,7 +285,7 @@ extension Bubble {
                 case .cobalt: return "Cobalt"
                 case .claret: return "Claret"
                 case .burgundy: return "Burgundy"
-                case .siri: return "White"
+                case .siri: return "Siri"
                 case .lightGray: return "Granite"
                 case .orchid: return "Orchid"
                 case .goldRust: return "Gold Rust"

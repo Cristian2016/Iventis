@@ -8,20 +8,4 @@
 import SwiftUI
 
 ///Black.opacity(0.2)
-struct TransparentOverlay: View {
-    @Environment(ViewModel.self) private var viewModel
-    @AppStorage(.Storage.useDarkPanelBackground) private var opaquePanelBG = false
 
-    var body: some View {
-        Color.black.opacity(0.15)
-            .ignoresSafeArea() //4
-            .onTapGesture {
-                viewModel.secretary.userTappedBackground = true
-                viewModel.secretary.stripOverlay()
-            }
-    }
-
-    init?(_ show:Bool) {
-        guard show else { return nil }
-    }
-}

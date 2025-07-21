@@ -29,7 +29,7 @@ struct AdaptableOverlay1<Top:View, Bottom:View>:View {
                 top.onTapGesture {}
                 bottom.onTapGesture {}
             }
-            .padding(10)
+            .padding(.vertical, 10)
             .background(.overlay, in: .rect(cornerRadius: .Overlay.cornerRadius))
             .containerRelativeFrame(.vertical) //3
         }
@@ -38,7 +38,6 @@ struct AdaptableOverlay1<Top:View, Bottom:View>:View {
         .frame(maxWidth: width)
         .scrollIndicators(.hidden)
         .onTapGesture {
-            viewModel.secretary.userTappedBackground = true
             dragAction()
         }
         .refreshable { dragAction() }
@@ -65,7 +64,7 @@ struct AdaptableOverlay1<Top:View, Bottom:View>:View {
     }
     
     //MARK: -
-    init(hasTextField:Bool = false, transition: Edge = .leading,
+    init(hasTextField:Bool = false, transition: Edge = .bottom,
          _ kind:Kind = .palette,
          @ViewBuilder top: () -> Top,
          @ViewBuilder bottom: () -> Bottom,

@@ -9,120 +9,128 @@ import SwiftUI
 import MyPackage
 
 struct CalendarToggle: View {
-    @Namespace private var calToggle
-    
-    @AppStorage(.Key.showBottomHint) private var showHints = true
-    
-    @State private var isCalToggleExpanded = false
     @State private var showAlert = false //each time the user touches the toggle
-    @State private var isToggleOn:Bool
-    
     private var bubble:Bubble
-    
+
     @State private var alertText:String?
-        
+    @State private var expanded = true
+    @AppStorage(.Storage.calMenuExpanded) private var calMenuExpanded = true
+
+    @State private var showPopover = false
+
     //MARK: -
     var body: some View {
         XYDraggableView {
-            CalToggle
-                .alert(alertText ?? "Pula", isPresented: $showAlert) {
-                    Button(role: .cancel) {
-                        
-                    } label: {
-                        Text("OK")
-                    }
+            HStack {
+                if expanded {
+                    CalendarPicker(bubble: bubble)
                 }
+
+                CheckMarkButton
+                    .onLongPressGesture {
+                        toggleCal()
+                    }
+            }
+            .padding(4)
+            .background {
+                Capsule()
+                    .glassEffect(.clear, in: .capsule)
+                    .environment(\.colorScheme, .dark)
+            }
+            .alert(alertText ?? "Pula", isPresented: $showAlert) {
+                Button(role: .cancel) {
+
+                } label: {
+                    Text("OK")
+                }
+            }
+            .onChange(of: expanded) { _, newValue in
+                withAnimation {
+                    calMenuExpanded = newValue
+                }
+            }
         }
         .padding()
         .padding(.bottom)
-        .onLongPressGesture {
-            UserFeedback.singleHaptic(.medium)
-            isToggleOn.toggle()
+        .onAppear {
+            expanded = calMenuExpanded
         }
     }
-    
+
     //MARK: -
-    private var CalToggle:some View {
-        VStack {
-            if isCalToggleExpanded {
-                Toggle(isOn: $isToggleOn) {
-                    HStack {
-                        Image(image)
-                            .foregroundStyle(color, .primary)
-                        Label("Auto-Cal", image: image)
-                            .labelStyle(.titleOnly)
-                        
-                        Image.info
-                            .onTapGesture {
-                                withAnimation {
-                                    alertText = "Enable 'Auto-Cal' to save ended sessions as calendar events automatically."
-                                    showAlert.toggle()
-                                }
-                            }
-                    }
-                    .matchedGeometryEffect(id: "toggle", in: calToggle)
-                }
-                .padding(14)
-                .background(.regularMaterial, in: .capsule)
-                .onTapGesture {
-                    toggleExpand()
+    private var CheckMarkButton:some View {
+        Image(image)
+            .font(.largeTitle)
+            .fontWeight(.medium)
+            .foregroundStyle(color)
+            .onTapGesture {
+                withAnimation {
+                    showPopover.toggle()
                 }
             }
-            else {
-                Image(image)
-                    .matchedGeometryEffect(id: "toggle", in: calToggle)
-                    .foregroundStyle(color, .primary)
-                    .padding(14)
-                    .background(.regularMaterial, in: .circle)
-                    .onTapGesture {
-                        toggleExpand()
+            .popover(isPresented: $showPopover) {
+                HStack {
+                    Button {
+                        toggleCal()
+                    } label: {
+                        let text = bubble.hasCalendar ? "OFF" : "ON"
+                        Text("Auto-Cal \(text)")
                     }
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
+
+                    Button {
+                        withAnimation {
+                            expanded.toggle()
+                            showPopover = false
+                        }
+                    } label: {
+                        let title = expanded ? "Collapse" : "Expand"
+                        let image = expanded ? "arrow.up.forward.and.arrow.down.backward" : "arrow.down.left.and.arrow.up.right"
+
+                        Label(title, systemImage: image)
+                            .labelStyle(.iconOnly)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
+                }
+                .font(.title2)
+                .padding()
+                .presentationCompactAdaptation(.popover)
             }
-        }
-        .font(.title)
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
-        .environment(\.colorScheme, .dark)
-        .interceptsGestures()
-        .onChange(of: isToggleOn) { oldValue, newValue in
-            toggleCal()
-        }
     }
-    
-    //MARK: -
+
     private var content:PopoverView.Content {
         bubble.hasCalendar ? .calendarToggleON : .calendarToggleOFF
     }
-    
+
     private func toggleCal() {
+        UserFeedback.singleHaptic(.medium)
+
         withAnimation {
             bubble.hasCalendar.toggle()
-            
-            if bubble.hasCalendar {
-                alertText = "Ended sessions will be saved as calendar events automatically."
-                showAlert.toggle()
-            }
         }
-    }
-    
-    private func toggleExpand() {
-        withAnimation {
-            isCalToggleExpanded.toggle()
+        try? bubble.modelContext?.save()
+
+        if bubble.hasCalendar {
+            alertText = "Ended sessions will be automatically saved as calendar events."
+        } else {
+            alertText = "Automatic saving of ended sessions as calendar events is disabled."
         }
+        showAlert.toggle()
     }
-                    
+
     private var color:Color {
-        bubble.hasCalendar ? .green : .primary
+        bubble.hasCalendar ? .green : .secondary
     }
-    
+
     private var image:String {
         bubble.hasCalendar ? "calendar.enabled" : "calendar.disabled"
     }
-    
+
     //MARK: -
     init(_ bubble:Bubble) {
         self.bubble = bubble
-        _isToggleOn = State(initialValue: bubble.hasCalendar)
     }
 }
 
@@ -131,3 +139,4 @@ struct CalendarToggle: View {
     CalendarToggle(bubble)
         .environment(ViewModel.shared)
 }
+   

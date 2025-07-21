@@ -10,13 +10,7 @@ import MyPackage
 
 struct ColorPalette: View {
     @Binding var selectedColor:Bubble.Color?
-    
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    @Environment(ViewModel.self) private var viewModel
-    
-    private var isPortrait:Bool {
-        verticalSizeClass == .regular
-    }
 
     private let columns = 3
     private let rows = 9
@@ -53,18 +47,17 @@ struct ColorPalette: View {
             .clipShape(.rect(cornerRadius: 14))
         }
         .clipShape(ContainerRelativeShape())
-        .refreshable {
-            viewModel.secretary.stripOverlay()
-        }
     }
     
     //MARK: -
     private var checkmark:some View {
-        // Text(selectedColor!.displayName)
-        // .foregroundStyle(.white)
         Image.checkmark
             .foregroundStyle(selectedColor?.fontColor ?? .white)
             .font(.overlayCheckmark)
+    }
+
+    private var isPortrait:Bool {
+        verticalSizeClass == .regular
     }
 }
 

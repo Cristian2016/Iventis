@@ -18,7 +18,8 @@ struct BubbleDebuggerView: View {
             VStack(alignment: .leading) {
                 Text("estimated ends: \(ee2)")
                 if let isLatestLapClosed = bubble.latestLap?.isClosed {
-                    Text("Latest Lap closed: \(isLatestLapClosed)")
+                    let text = isLatestLapClosed ? "Yes" : "No"
+                    Text("Latest Lap closed: \(text)")
                 }
                 Text("Initial \(bubble.initialClock.hms) | Current \(bubble.currentClock.hms)")
                 Text("Days: \(bubble.dayCount)")

@@ -17,9 +17,7 @@ extension UIView {
         super.motionEnded(motion, with: event)
         if motion == .motionShake {
             if !More.shared.show {
-                withAnimation {
-                    More.shared.showButton = true
-                }
+                More.shared.show = true
             }
         }
     }
@@ -29,7 +27,9 @@ extension UIView {
 final class More {
     var show = false
     var showButton = false
-    
+
+    var presentationDetent = PresentationDetent.height(80)
+
     private init() {}
     
     @MainActor static let shared = More()
@@ -41,37 +41,34 @@ extension More {
         private let timer = Timer.TimerPublisher(interval: 4.0, runLoop: .main, mode: .common).autoconnect()
         
         @Environment(ViewModel.self) private var viewModel
-        
+        @AppStorage(.Key.showInfo) private var showInfo = true
+
         var body: some View {
             AutoDismissView {
-                Button {
-                    withAnimation {
-                        viewModel.secretary.moreOverlay(.show)
+                HStack {
+                    Button {
+                        More.shared.presentationDetent = .fraction(1.0)
+                    } label: {
+                        Label("Settings", systemImage: "gear")
                     }
-                } label: {
-                    Label("More", systemImage: "inset.filled.tophalf.bottomhalf.rectangle")
-                        .font(.system(size: 50, weight: .medium))
-                        .labelStyle(VStyle())
+
+                    Divider()
+
+                    Toggle(isOn: $showInfo) {
+                        Text("Show Info")
+                    }
                 }
-                .padding()
-                .background(.regularMaterial, in: .rect(cornerRadius: 14))
-                .padding(.leading)
-                .transition(.asymmetric(insertion: .slide, removal: .move(edge: .leading)))
+                .font(.title2)
+                .padding(.horizontal)
             } dismissAction: {
-                More.shared.showButton = false
+                More.shared.show = false
             }
-            .environment(\.colorScheme, .dark)
-            .tint(.white)
-        }
-        
-        init?(_ show:Bool) {
-            guard show else { return nil }
         }
     }
 }
 
 #Preview {
-    MoreOverlay(true)
+    MoreSheet(true)
 }
 
 struct EmptyList:View {
@@ -92,7 +89,8 @@ struct EmptyList:View {
         let isIPad = UIDevice.isIPad
         let value = isIPad ? "along" : "from"
 
-        return "Swipe \(value) left edge, or tap plus button. [Shake device](ez://showMoreHelp) for more."
+        return "Swipe \(value) left edge. [Shake device](ez://showMoreHelp) for more."
+        //[Shake device](ez://showMoreHelp) for more.
     }
 
     init?(show:Bool) {

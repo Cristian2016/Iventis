@@ -23,47 +23,69 @@ struct AppStoreLink: View {
         Color.clear
             .interceptsGestures()
             .overlay {
-                ProductView(id: .productID)
-                //.productIconBorder() //shows a square icon
-                    .productDescription(.visible)
-                    .productViewStyle(.compact)
-                    .fontWeight(.medium)
-                    .font(.largeTitle)
-                    .storeButton(.visible, for: .restorePurchases)
-                    .onInAppPurchaseStart { option in //product
-                        do {
-                            let result = try await option.purchase()
+                VStack {
+                    ProductView(id: .productID)
+                    //.productIconBorder() //shows a square icon
+                        .productDescription(.visible)
+                        .productViewStyle(.compact)
+                        .fontWeight(.medium)
+                        .font(.largeTitle)
+                        .storeButton(.visible, for: .restorePurchases)
+                        .onInAppPurchaseStart { option in //product
+                            do {
+                                let result = try await option.purchase()
 
-                            switch result {
-                                case .success(let result):
-                                    if let transaction = try? result.payloadValue {
-                                        secretary.showAppStoreLabel = false
-                                        optionPurchase = transaction.purchaseDate
-                                        UserDefaults.shared.set(true, forKey: "userHasFullAccess")
+                                switch result {
+                                    case .success(let result):
+                                        if let transaction = try? result.payloadValue {
+                                            secretary.showAppStoreLabel = false
+                                            optionPurchase = transaction.purchaseDate
+                                            UserDefaults.shared.set(true, forKey: "userHasFullAccess")
 
-                                        await transaction.finish()
-                                    }
+                                            await transaction.finish()
+                                        }
 
-                                case .pending:
-                                    print("it's pending stupid")
-                                case .userCancelled:
-                                    print("userCancelled: buy view was dismissed")
-                                default:
-                                    print("no idea what that is")
+                                    case .pending:
+                                        print("it's pending stupid")
+                                    case .userCancelled:
+                                        print("userCancelled: buy view was dismissed")
+                                    default:
+                                        print("no idea what that is")
+                                }
+                            } catch let error {
+                                print("purchase error \(error)")
                             }
-                        } catch let error {
-                            print("purchase error \(error)")
                         }
-                    }
-                    .padding()
-                    .background(.regularMaterial, in: .rect(cornerRadius: 20))
-                    .padding()
+
+                    RestorePurchaseButton
+                }
+                .padding()
+                .background(.regularMaterial, in: .rect(cornerRadius: 20))
+                .padding()
             }
             .clipShape(.rect(cornerRadius: 10))
             .padding(.bottom, 4)
+            .padding(.horizontal)
             .task {
                 await appStore.setProducts()
             }
+    }
+
+    private var RestorePurchaseButton:some View {
+        Button {
+            Task {
+                do {
+                    try await AppStore.sync()
+                } catch {
+                    print(error)
+                }
+            }
+        } label: {
+            Text("Restore Purchase")
+                .foregroundStyle(.blue)
+        }
+        .buttonStyle(.bordered)
+        .tint(.white)
     }
 }
 

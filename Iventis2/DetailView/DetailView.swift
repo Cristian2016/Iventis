@@ -23,36 +23,33 @@ struct DetailView: View {
         
     //MARK: -
     var body: some View {
-        let secretary = viewModel.secretary
-        let isPortrait = sizeClass == .regular
-        
-        if isPortrait {
-            VStack {
-                DetailBubbleCell
-                
-                DetailViewTabs(
-                    needlePosition: $needlePosition,
-                    bubble: bubble
-                )
-            }
-            .ignoresSafeArea(edges: [.bottom])
-            .navigationTitle(title)
-            .overlay(alignment: .bottom) {
-                SessionMovesOverlay(secretary.showLatestSessionMove)
-            }
-            .onDisappear {
-                if showSessionCellHint {
-                    showSessionCellHint = false
-                }
-            }
-            .blur(radius: bluriness)
-        } else {
-            MaxBubbleCell(bubble: bubble)
-        }
-    }
+        if !bubble.markedForDeletion {
+            let secretary = viewModel.secretary
+            let isPortrait = sizeClass == .regular
 
-    private var bluriness:CGFloat {
-        viewModel.secretary.overlays.isEmpty ? 0.0 : 4.0
+            if isPortrait {
+                VStack {
+                    DetailBubbleCell
+
+                    DetailViewTabs(
+                        needlePosition: $needlePosition,
+                        bubble: bubble
+                    )
+                }
+                .ignoresSafeArea(edges: [.bottom])
+                .navigationTitle(title)
+                .overlay(alignment: .bottom) {
+                    SessionMovesOverlay(secretary.showLatestSessionMove)
+                }
+                .onDisappear {
+                    if showSessionCellHint {
+                        showSessionCellHint = false
+                    }
+                }
+            } else {
+                MaxBubbleCell(bubble: bubble)
+            }
+        }
     }
 
     //MARK: -

@@ -20,15 +20,14 @@ import EventKitUI
 extension CalManager {
     func requestUserPermission() async -> Bool {
         guard !userAllows else {
-            print("permission granted already")
             return true
         }
         
         do {
             let success = try await eventStore.requestFullAccessToEvents()
+
             if success {
                 UserDefaults.shared.set(true, forKey: "calPermissionRequested")
-                setup()
                 return true
             } else {
                 return false
@@ -55,27 +54,17 @@ extension CalManager {
             return nil
         }
         
-        let counterName = session.day?.bubble?.note
-        let matchingCalendar = calendar(for: counterName)
-        
-        if let matchingCalendar { //1st option
-            //matching calendar found, use this one for the event
-            self.calendar = matchingCalendar
-        } else { //fallback
-            ensureCalendar()
-        }
-        
+        let matchingCalendar = self.matchingCalendar(for: session)
+
         let event = EKEvent(eventStore: eventStore)
-        event.calendar = calendar
-        event.title = "⚠️ read notes! " + eventTitle(for: session)
+        event.calendar = matchingCalendar
+        event.title = "⚠️ " + eventTitle(for: session)
         event.startDate = session.firstRunMode?.firstLap?.start ?? .now
         event.endDate = event.startDate.addingTimeInterval(1800)
         event.alarms = nil
         event.notes = """
-        ⚠️ Event placeholder. 
-        Long tap the counter to:
-        - close the session and
-        - create the actual event.
+        ⚠️ This is an event placeholder. 
+        Long tap the counter to create the actual event.
         """
         
         do {
@@ -115,25 +104,17 @@ extension CalManager {
             print("*createEvent error \(error.localizedDescription)")
         }
     }
-    
+
     func createEvent(for session:Session) {
         if session.hasEvent {
             replacePlaceholder(for: session)
             return
         }
-        
-        let counterName = session.day?.bubble?.note
-        let matchingCalendar = calendar(for: counterName)
-        
-        if let matchingCalendar { //1st option
-            //matching calendar found, use this one for the event
-            self.calendar = matchingCalendar
-        } else { //fallback
-            ensureCalendar()
-        }
-        
+
+        let matchingCalendar = self.matchingCalendar(for: session)
+
         let event = EKEvent(eventStore: eventStore)
-        event.calendar = calendar
+        event.calendar = matchingCalendar
         event.title = eventTitle(for: session)
         event.startDate = session.firstRunMode?.firstLap?.start ?? .now
         event.endDate = session.latestRunMode?.latestLap?.pause ?? .now
@@ -190,6 +171,37 @@ extension CalManager {
     }
 }
 
+extension CalManager {
+    var allCalendars:Set<EKCalendar> {
+        let calDAV = eventStore.sources.filter { $0.sourceType == .calDAV }.first
+        return calDAV?.calendars(for: .event) ?? .init()
+    }
+
+    //on my phone is 'Inbox 📥'
+    var defaultCalendar:EKCalendar? {
+        //sourceType .calDav
+        cal(for: defaultCalendarID) ?? eventStore.defaultCalendarForNewEvents
+    }
+
+    //iCloud stored
+    var defaultCalendarID:String? {
+        get {
+            let store = NSUbiquitousKeyValueStore.default
+            return store.string(forKey: .Key.defaultCalendar)
+        }
+
+        set {
+            let store = NSUbiquitousKeyValueStore.default
+            store.set(newValue, forKey: .Key.defaultCalendar)
+        }
+    }
+
+    //priority bubble.matchingCalendar, else returns default calendar
+    private func matchingCalendar(for session:Session) -> EKCalendar? {
+        cal(for: session.day?.bubble?.matchingCalID) ?? defaultCalendar
+    }
+}
+
 //runs background thread only
 final class CalManager: @unchecked Sendable {
     private func eventURL(for event: EKEvent) -> String {
@@ -225,8 +237,7 @@ final class CalManager: @unchecked Sendable {
      check perimission for each operation, and bubble.calendarEnabled
      create app Calendar, do not add events to Inbox. What if user wants to delete all events at once?
      */
-    private var calendar:EKCalendar?
-    
+
     private lazy var eventStore = EKEventStore()
     
     private var calendarSource:EKSource? {
@@ -239,13 +250,8 @@ final class CalManager: @unchecked Sendable {
         return iCloud ?? local
     }
     
-    //user has granted access already
-    private var calendarID:String? {
-        UserDefaults.shared.string(forKey: "calendarID")
-    }
-    
     //it was granted once, but maybe user revoked permission in Settings App
-    var userPermissionGranted:Bool {
+    var permissionRequested:Bool {
         UserDefaults.shared.bool(forKey: "calPermissionRequested")
     }
     
@@ -276,26 +282,38 @@ final class CalManager: @unchecked Sendable {
     
     var userAllows:Bool {
         let permission = EKEventStore.authorizationStatus(for: .event)
-        return permission == .writeOnly || permission == .fullAccess
+//        return permission == .writeOnly || permission == .fullAccess
+        return permission == .fullAccess
     }
-    
-    /* ⚠️ calendar.identifier must be stored in the cloud and locally on the app as well */
-    func ensureCalendar() {
-        self.calendar = EZCalendar ?? createCalendar()
+
+    var serviceStatus:EKAuthorizationStatus {
+        EKEventStore.authorizationStatus(for: .event)
     }
-        
-    private func calendar(for name:String?) -> EKCalendar? {
+
+    func calendar(for name:String?) -> EKCalendar? {
         guard let name else { return nil }
                 
         let source = eventStore.sources.filter { $0.sourceType == .calDAV }.first
         let calendar = source?
             .calendars(for: .event)
-            .filter { !$0.title.commonItems(with: name).isEmpty }
+            .filter { $0.title == name }
             .first
         
         return calendar
     }
-    
+
+    func cal(for id:String?) -> EKCalendar? {
+        guard let id else { return nil }
+
+        let source = eventStore.sources.filter { $0.sourceType == .calDAV }.first
+        let calendar = source?
+            .calendars(for: .event)
+            .filter { $0.calendarIdentifier == id }
+            .first
+
+        return calendar
+    }
+
     private func createCalendar() -> EKCalendar? {
         let calendar = EKCalendar(for: .event, eventStore: eventStore)
         
@@ -323,35 +341,16 @@ final class CalManager: @unchecked Sendable {
     private var EZCalendar:EKCalendar? {
         let iCloudSource = eventStore.sources.filter { $0.sourceType == .calDAV }
         let calendars = iCloudSource.first.map { $0.calendars(for: .event) }
-        let result = calendars?.filter { $0.title == "EZ" }.first
-        
+
+        let id = UserDefaults.shared.value(forKey: "calendarID") as? String
+        let result = calendars?.filter { $0.calendarIdentifier == id }.first
+
         return result
     }
     
     static let shared = CalManager()
     
     private init() {
-        if userAllows {
-            setup()
-        }
-    }
-    
-    //look for calID in IserDefaults. If not found, ask store to search for EZ calendar
-    private func setup() {
-        if let calendarID {
-            self.calendar = EKEventStore().calendar(withIdentifier: calendarID)
-                        
-        } else {
-            guard let existingCalendar = EZCalendar else {
-                ensureCalendar()
-                return
-            }
-            
-            self.calendar = existingCalendar
-            let calendarIdentifier = existingCalendar.calendarIdentifier
-            
-            UserDefaults.shared.set(calendarIdentifier, forKey: "calendarID")
-        }
     }
 }
 

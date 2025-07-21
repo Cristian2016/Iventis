@@ -30,6 +30,7 @@ struct StartDelayButton: View {
                         CancelButton
                     }
                     .buttonStyle(.bordered)
+                    .buttonBorderShape(.roundedRectangle(radius: 16))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(10)
                     .fontWeight(.medium)
@@ -98,15 +99,11 @@ struct StartDelayButton: View {
             
             Spacer()
             
-            Text(display)
+            Text(display + "s")
                 .font(.system(size: fontSize))
                 .minimumScaleFactor(0.1)
                 .monospacedDigit()
                 .layoutPriority(2)
-            
-            Text("sec")
-                .font(.system(size: 24))
-                .minimumScaleFactor(0.1)
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity)

@@ -29,10 +29,17 @@ struct AddNoteButton: View {
                 Button {
                     addNote()
                 } label: {
-                    Label("Note", systemImage: "plus.circle.fill")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    ZStack {
+                        if let note = lap.note {
+                            Text(note)
+                        } else {
+                            let image = "plus.circle.fill"
+                            Label(lap.note ?? "Note", systemImage: image)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                
+
                 Button {
                     addCalendarEvent()
                 } label: {
@@ -106,7 +113,7 @@ struct AddNoteButton: View {
     //MARK: -
     init?(lap: Lap?) {
         guard
-            let lap, lap.note == nil,
+            let lap,
             let bubble = lap.runMode?.session?.day?.bubble else {
             return nil
         }

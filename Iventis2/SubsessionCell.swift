@@ -21,7 +21,13 @@ struct RunModeCell: View {
     private var runningLap:Lap? {
         !(laps.first?.isClosed ?? true) ? laps.first : nil
     }
-    
+
+    private var Background:some View {
+        RoundedRectangle(cornerRadius: 24)
+            .fill(.listSectionBackground)
+//            .strokeBorder(.quaternary)
+    }
+
     var body: some View {
         if !runMode.markedForDeletion {
             VStack {
@@ -39,7 +45,7 @@ struct RunModeCell: View {
                     }
                 }
                 .padding(10)
-                .background { SessionCell.Background() }
+                .background { Background }
                 .padding(lapCellInsets)
                 .interceptsGestures()
             }

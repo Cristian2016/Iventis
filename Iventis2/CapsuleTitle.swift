@@ -6,13 +6,16 @@
 //
 
 import SwiftUI
+import MyPackage
 
 struct CapsuleTitle: View {
     @State private var showPopover = false
 
     private let bubbleColor:Bubble.Color
-    @State private var title:String
+    let initialTitle:String
     private let kind:String
+
+    @State private var toggleText = false
 
     private let source:Source
 
@@ -22,40 +25,47 @@ struct CapsuleTitle: View {
 
     private var describe:LocalizedStringKey {
         if let bubble {
-            "'\(bubble.displayName)' \(bubble.kind.describe)\n ^[\(bubble.sessionCount) session](inflect: true)"
+            """
+'\(bubble.displayName)' counter 
+Current run mode: \(bubble.kind.describeLong) 
+Activity: ^[\(bubble.sessionCount) session](inflect: true)
+Color: \(bubble.color.displayName)
+"""
         } else {
-            "Counter does not exist yet"
+            "Run the counter as a stopwatch or timer. To change run modes: Swipe left on the counter > Choose 'Control' > 'Run Mode'."
         }
     }
 
     var body: some View {
         let color = Color(bubbleColor.name)
+        let image = Image(systemName: kind)
 
-        text
-            .font(.system(size: 30))
-            .minimumScaleFactor(0.1)
-            .fontWeight(.medium)
-            .foregroundStyle(bubbleColor.fontColor)
-            .padding(.trailing, padding)
-            .padding(.vertical, 2)
-            .padding(.horizontal, 4)
-            .padding(4)
-            .background(background(color))
-            .onTapGesture {
-                withAnimation {
-                    showPopover.toggle()
+        HStack {
+            if kind != "info.circle" {
+                image
+            }
+
+            Text(title)
+        }
+        .contentTransition(.numericText())
+        .font(.title)
+        .fontWeight(.medium)
+        .foregroundStyle(bubbleColor.fontColor)
+        .padding(.init(top: 4, leading: 10, bottom: 4, trailing: 10))
+        .background(background(color))
+        .onAppear {
+            delayExecution(.now() + 2.0) {
+                withAnimation(.default) {
+                    toggleText.toggle()
                 }
             }
-            .popover(isPresented: $showPopover) {
-                PopoverView(content: .init(body: describe))
-            }
-            .onAppear {
-                if case Source.bubble(let bubble) = source {
-                    withAnimation(.default.delay(2.0)) {
-                        title = bubble?.kind.describe ?? ""
-                    }
-                }
-            }
+        }
+        .onTapGesture {
+            showPopover.toggle()
+        }
+        .popover(isPresented: $showPopover) {
+            PopoverView(content: .init(body: describe))
+        }
     }
 
     @ViewBuilder
@@ -80,25 +90,19 @@ struct CapsuleTitle: View {
                 self.bubbleColor = bubble.color
                 self.kind = !bubble.isTimer ? "stopwatch" : "timer"
                 let title = bubble.note ?? bubble.color.displayName
-                _title = State(initialValue: title)
+                self.initialTitle = title
 
             case .palette(let bubbleColor):
                 guard let bubbleColor else { return nil }
                 
                 self.bubbleColor = bubbleColor
-                self.kind = "timer"
-                self.title = bubbleColor.displayName
+                self.kind = "info.circle"
+                self.initialTitle = bubbleColor.displayName
         }
     }
-    
-    @ViewBuilder
-    private var text:some View {
-        if kind == "unknown" {
-            Text("\(bubbleColor.displayName)")
-        } else {
-            let image = Image(systemName: kind)
-            Text("\(image) \(title)")
-        }
+
+    private var title:String {
+        toggleText ? bubble?.kind.describe ?? initialTitle : initialTitle
     }
 }
 

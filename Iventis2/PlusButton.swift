@@ -15,9 +15,6 @@ struct PlusButton: View {
         if showPlusButton {
             Button(action: showPalette) {
                 Label("New Counter", systemImage: "plus")
-                    .padding()
-                    .background(.thickMaterial, in: .circle)
-                    .labelStyle(.iconOnly)
             }
         }
     }

@@ -40,6 +40,7 @@ struct LockScreenBannerLabel: View {
                 
                 guard bubbleHasBanner else {
                     viewModel.setBannerRank(.value(bubble.rank))
+                    viewModel.secretary.confirmation(show: .lockScreen)
                     return
                 }
                 

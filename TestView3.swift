@@ -15,7 +15,6 @@ struct SessionCellModifier:ViewModifier {
             .background {
                 RoundedRectangle(cornerRadius: 10)
                     .fill(.listSectionBackground)
-                    .strokeBorder(.quaternary)
             }
     }
 }

@@ -68,7 +68,7 @@ struct SessionCell: View {
                 .overlay(alignment: .trailing) {
                     HStack {
                         CalendarLabel(session.hasEvent, session)
-                        
+
                         BookmarkLabel(session.bookmarked)
                             .background {
                                 let image = session.isExpanded ? Image.downChevron :
@@ -126,7 +126,7 @@ struct SessionCell: View {
         
         let sessionHasEvent = session.hasEvent
         let title = sessionHasEvent ? dict[3]! : isSessionOpen ? dict[5]! : dict[4]!
-        let image = sessionHasEvent ? "bubble.delete" : "calendar"
+        let image = sessionHasEvent ? "calendarSlash" : "calendar"
 
         let userAllows = CalManager.shared.userAllows
         
@@ -156,8 +156,7 @@ struct SessionCell: View {
 
             if !sessionHasEvent {
                 if isSessionOpen {
-                    let hint = hasCalendar ? dict[0]! : dict[1]!
-                    Text(hint)
+                    Text(dict[0]!)
                 }
                 
                 if !userAllows {
@@ -170,9 +169,8 @@ struct SessionCell: View {
     }
     
     private let dict = [0:"Placeholder event.",
-                        1:"Placeholder event.",
                         2:"⚠️ Permission Required.",
-                        3:"Delete Event",
+                        3:"Remove Event",
                         4:"Add Event",
                         5: "Add Event"]
     
@@ -260,14 +258,6 @@ extension SessionCell {
 }
 
 extension SessionCell {
-    struct Background:View {
-        var body: some View {
-            RoundedRectangle(cornerRadius: 8)
-                .fill(.listSectionBackground)
-                .strokeBorder(.quaternary)
-        }
-    }
-    
     struct CapsuleBackground:View {
         var body: some View {
             RoundedRectangle(cornerRadius: 20)
@@ -382,17 +372,24 @@ extension SessionCell {
 
 struct RunModeList1:View {
     @Query private var runModes:[RunMode]
-    
+
     private var session:Session
-    
+
     var body: some View {
-        if !session.isClosed {
-            SessionList.UpNextBanner(for: session.day?.bubble)
-        }
-        
-        ForEach(runModes) { runMode in
-            //RunMode is filtered
-            RunModeCell(runMode: runMode)
+        let marked = session.day?.bubble?.markedForDeletion ?? true
+
+        if !marked {
+            if !session.isClosed {
+                SessionList.UpNextBanner(for: session.day?.bubble)
+            }
+
+            ForEach(runModes) { runMode in
+                //RunMode is filtered
+                RunModeCell(runMode: runMode)
+            }
+        } else {
+            Circle()
+                .fill(.red)
         }
     }
     
@@ -430,7 +427,9 @@ extension SessionCell {
     struct CalendarLabel:View {
         @Environment(\.openURL) private var openURL
         private let session:Session
-        
+
+        @State private var showAlert = false
+
         var body: some View {
             if let sessionURL {
                 Button {
@@ -438,7 +437,7 @@ extension SessionCell {
                 } label: {
                     let isClosed = session.isClosed
                     let image = isClosed ? "calendar" : "calendarAlert"
-                    
+
                     Image(image)
                         .imageScale(.large)
                         .fontWeight(.thin)
@@ -446,7 +445,7 @@ extension SessionCell {
                 .tint(.primary)
             }
         }
-        
+
         private var sessionURL:URL? {
             let eventURL = CalManager.shared.eventURL(for: session)
             shouldRemoveEventID(for: eventURL) //remove eventID for invalid URL

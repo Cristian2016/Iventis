@@ -20,6 +20,8 @@ extension Image {
 
 @Observable @MainActor
 final class Secretary: @unchecked Sendable {
+    var leadingSwipeBubble:Bubble?
+
     //MARK: -
     var overlays = [Overlay]() //6 overlays
     
@@ -70,9 +72,8 @@ final class Secretary: @unchecked Sendable {
         }
     }
     
-    private(set) var paletteShows = false
-    var transition = Edge.leading
-    
+    var paletteShows = false
+
     func palette(_ toggle:Toggle) {
         switch toggle {
             case .show:
@@ -117,8 +118,8 @@ final class Secretary: @unchecked Sendable {
         }
     }
     
-    var scrollPosition:PaletteOverlay.Position?
-    var controlScrollPosition:ControlOverlay.Position?
+    var scrollPosition:PaletteSheet.Position?
+    var controlScrollPosition:RunModeView2.Position?
     
     var controlOverlayBubble:Bubble? //3
     
@@ -172,9 +173,9 @@ final class Secretary: @unchecked Sendable {
     }
     
     //it can be bubble or lap notes
-    private(set) var notesBubble:Bubble?
+    var notesBubble:Bubble?
     
-    private(set) var notesLap:Lap?
+    var notesLap:Lap?
     
     func notesOverlay(_ toggle:Toggle, for notable:Notable? = nil) {
         switch toggle {
@@ -219,9 +220,7 @@ final class Secretary: @unchecked Sendable {
         guard !overlays.isEmpty else { return }
         overlays.removeLast().dismissAction()
     }
-    
-    var userTappedBackground = false
-    
+
     //MARK: -
     private(set) var circleConfirmationLabel:CircleConfirmationLabel.Content?
     
@@ -301,16 +300,23 @@ final class Secretary: @unchecked Sendable {
     }
     
     //MARK: - DurationOverlay
-    private(set) var manager:DurationPickerOverlay.Manager?
-    
-    func setDPManager(to manager:DurationPickerOverlay.Manager?) {
+    private(set) var manager:DurationPickerView.Manager?
+
+    var showDP:Bool {
+        get { manager != nil }
+        set {
+            manager = newValue ? nil : nil
+        }
+    }
+
+    func setDPManager(to manager:DurationPickerView.Manager?) {
         guard let manager else {
             self.manager = nil
             return
         }
         
         //⚠️ why the delay just to enable animation???
-        delayExecution(.now() + 0.10) {
+        withAnimation {
             self.manager = manager
         }
     }

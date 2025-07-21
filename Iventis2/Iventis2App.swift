@@ -27,13 +27,11 @@ typealias BannerState = BannerAttributes.ContentState
 
 @main
 struct Iventis2App: App {
-    @AppStorage(.Key.showBottomHint) private var showBottomHint = true
-
-    private let bgManager = BGManager()
-
     @UIApplicationDelegateAdaptor var appDelegate: IventisDelegate //2
     private let liveActivityManager = LiveActivityManager.shared
-                    
+
+    @AppStorage(.Key.showInfo) private var showInfo = true
+
     @Environment(\.scenePhase) private var phase
     
     private let viewModel = ViewModel.shared
@@ -44,96 +42,70 @@ struct Iventis2App: App {
         let secretary = viewModel.secretary
         
         WindowGroup {
-            ViewHierarchy()
-                .overlay {
-                    SleepDisplayConfirmation(
-                        secretary.showSleepAllowedConfirmation
-                    )
-                    CircleConfirmationLabel(secretary.circleConfirmationLabel)
-                    CompactBubbleList(secretary.showBannerOverlay)
-                    MoveOverlay(secretary.sessionMoveOverlay)
-
-                    MoreOverlay(More.shared.show)
-                }
-                .overlay(alignment: .topLeading) {
-                    More.MoreButton(More.shared.showButton)
-                }
-                .overlay(alignment: .bottom) {
-                    if showBottomHint {
-                        BottomHintOverlay()
+            ZStack {
+                ViewHierarchy()
+                    .overlay {
+                        SleepDisplayConfirmation(
+                            secretary.showSleepAllowedConfirmation
+                        )
+                        CircleConfirmationLabel(secretary.circleConfirmationLabel)
+                        CompactBubbleList(secretary.showBannerOverlay)
+                        MoveOverlay(secretary.sessionMoveOverlay)
                     }
-                    
-                    if secretary.path.isEmpty {
-                        AddNoteButton(lap: viewModel.secretary.addNoteButton)
-                    }
-                }
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                .task {
-                    await viewModel.showLatestSessionMove()
-                }
-                .onAppear {
-                    viewModel.signalTimer(.start) //1.1
-                    liveActivityManager.startLiveActivity()
-                }
-                .onDisappear {
-                    viewModel.secretary.task?.cancel()
-                    viewModel.task?.cancel()
-                    liveActivityManager.task?.cancel()
-                }
-                .onChange(of: phase) {
-                    let appHidden = $1 == .background
-                    let appVisible = $1 == .active
-
-                    if appHidden {
-                        Task {
-                            await bgManager.scheduleBannerKill()
+                    .overlay(alignment: .bottom) {
+                        if secretary.path.isEmpty {
+                            AddNoteButton(lap: viewModel.secretary.addNoteButton)
                         }
                     }
-
-                    if appVisible {
-                        shouldStartLiveActivity()
+                    .task {
+                        await viewModel.showLatestSessionMove()
                     }
+                    .onAppear {
+                        viewModel.signalTimer(.start) //1.1
+                        liveActivityManager.startLiveActivity()
+                    }
+                    .onDisappear {
+                        //removong observers??? I forgot :)))
+                        viewModel.secretary.task?.cancel()
+                        viewModel.task?.cancel()
+                        liveActivityManager.task?.cancel()
+                    }
+                    .onChange(of: phase) {
+                        let appVisible = $1 == .active
 
-                    handlePhaseChange($0, $1) //1.2
-                }
-                .onOpenURL { url in
-                    if url.absoluteString.contains("showMoreHelp") {
-                        withAnimation {
-                            viewModel.secretary.moreOverlay(.show)
+                        if appVisible {
+                            liveActivityManager.startLiveActivity()
+                        }
+
+                        handlePhaseChange($0, $1) //1.2
+                    }
+                    .onOpenURL { url in
+                        if url.absoluteString.contains("showMoreHelp") {
+                            withAnimation {
+                                viewModel.secretary.moreOverlay(.show)
+                            }
                         }
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+
+                if showInfo {
+                    BottomHintOverlay()
                 }
+            }
         }
         .modelContainer(viewModel.container)
         .backgroundTask(.appRefresh(.backgroundTask)) { _ in
-            UserDefaults.standard.set(nil, forKey: .Key.bannerKill)
-
-            //⚠️ is this right?
-            async let _ = LiveActivityManager.shared.killBanner()
-            async let _ =  increaseBannerKillTimes()
+            await LiveActivityManager.shared.killBanner()
+            await BGManager.shared.saveKillDate()
+            await BGManager.shared.scheduleBannerKill()
         } //1
         .environment(viewModel)
         .environment(appStore)
     }
     
     //MARK: -
-    
     private var bannerKillDate:Date? {
         UserDefaults.standard.value(forKey: "scheduleBannerKillDate") as? Date
-    }
-    
-    private var bannerKillTimes:Int {
-        UserDefaults.standard.integer(forKey: .backgroundTask + "number")
-    }
-    
-    private func increaseBannerKillTimes() async {
-        let value = bannerKillTimes + 1
-        UserDefaults.standard.set(value, forKey: .backgroundTask + "number")
-    }
-
-    private func shouldStartLiveActivity() {
-        print("banner kill times \(bannerKillTimes)")
-        liveActivityManager.startLiveActivity()
     }
 
     private func handlePhaseChange(_ oldPhase:ScenePhase, _ newPhase:ScenePhase) {
@@ -196,4 +168,29 @@ class IventisDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenter
         }
     
     //MARK: - Background Modes
+}
+
+
+struct DeletableView:View {
+    var body: some View {
+        VStack {
+            if let latestScheduledKillDate {
+                Text("Scheduled \(latestScheduledKillDate.hms)")
+            }
+
+            if let latestKillDate {
+                Text("Killed \(latestKillDate.hms)")
+            }
+        }
+        .padding()
+        .background(.regularMaterial, in: .rect(cornerRadius: 14))
+    }
+
+    private var latestScheduledKillDate:Date? {
+        UserDefaults.standard.value(forKey: "scheduledKillDates") as? Date
+    }
+
+    private var latestKillDate:Date? {
+        UserDefaults.standard.value(forKey: "killDates") as? Date
+    }
 }

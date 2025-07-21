@@ -40,7 +40,6 @@ struct AdaptableOverlay<Top:View, Bottom:View>:View {
         .frame(maxWidth: width)
         .scrollIndicators(.hidden)
         .onTapGesture {
-            viewModel.secretary.userTappedBackground = true
             dragAction()
         }
         .refreshable { dragAction() }
@@ -94,6 +93,8 @@ struct AdaptableOverlay3Modifier:ViewModifier {
         content
             .onTapGesture { /* ⚠️1 */ }
             .padding(10)
-            .background(Overlay())
+            .background(.regularMaterial, in: .rect(cornerRadius: 30))
+            .compositingGroup()
+            .standardShadow()
     }
 }
